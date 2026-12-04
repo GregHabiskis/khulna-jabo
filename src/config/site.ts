@@ -29,7 +29,7 @@ export const site = {
     "KUET",
     "Khulna University",
     "Rupsha",
-    "Fultala",
+    "Fulbari Gate",
   ],
   fares: {
     currency: "৳",
