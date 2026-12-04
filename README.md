@@ -96,44 +96,29 @@ no Netlify form handler, so the POST fails and the form correctly shows its
 error state and the fallback phone number. Test a real submission on the
 deployed site.
 
-## Deploy to Netlify
+## Live deployment
 
-The repository is ready for Netlify's GitHub integration. `netlify.toml` sets
-the build command (`pnpm build`), the publish directory (`.next`), and
-`NODE_VERSION = "22"`. Do not add `@netlify/plugin-nextjs` manually — Netlify's
-automatic Next.js runtime handles the build.
+- Site: <https://khulna-jabo.netlify.app>
+- Netlify project: <https://app.netlify.com/projects/khulna-jabo>
+- GitHub: <https://github.com/GregHabiskis/khulna-jabo>
 
-1. Create an empty repository on GitHub. Do not initialise it with a README.
+Pushes to `main` trigger a Netlify build from the connected GitHub repository.
+`netlify.toml` sets the build command (`pnpm build`), the publish directory
+(`.next`), `NODE_VERSION = "22"`, and HTML form detection. Do not add
+`@netlify/plugin-nextjs` manually — Netlify's automatic Next.js runtime
+handles the build.
 
-2. From this project:
+To deploy from this machine instead of pushing:
 
-   ```fish
-   git add .
-   git commit -m "Build Khulna Jabo landing page"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/khulna-jabo.git
-   git push -u origin main
-   ```
-
-3. In Netlify, choose **Add new site → Import an existing project**, then pick
-   the GitHub repository.
-
-4. Confirm the detected settings:
-
-   - Build command: `pnpm build`
-   - Publish directory: `.next`
-   - Node version: 22
-
-   Deploy the site.
-
-5. Submit a test ride request on the live URL. Then open **Forms** in Netlify
-   to see the submission.
+```fish
+netlify deploy --build --prod
+```
 
 ### Form notifications
 
-In Netlify, open **Forms → Notifications** and add an email notification for
-the `ride-request` form. Use an inbox the team checks, since every ride request
-arrives there.
+An email notification for the `ride-request` form is configured. Manage it
+under **Forms → Notifications** in Netlify; use an inbox the team checks, since
+every ride request arrives there.
 
 ## Verification
 
