@@ -44,8 +44,9 @@ and it updates everywhere it is used — navbar, hero, fares table, coverage
 list, footer, metadata, and structured data.
 
 **Before launch:** the phone number and WhatsApp link are the real ones, but
-`url` is a placeholder and the fares are sample launch numbers. Replace them
-in `src/config/site.ts` with the live values.
+the fares are sample launch numbers. Replace them in `src/config/site.ts`
+with the live values. `url` is set to the Netlify production URL; change it if
+you connect a custom domain.
 
 ### Colours and shape
 

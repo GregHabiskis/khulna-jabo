@@ -4,3 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Netlify scans HTML for forms only when form detection is enabled.
+[build.processing]
+  ignore_html_forms = false

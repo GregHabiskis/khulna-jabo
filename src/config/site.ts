@@ -3,7 +3,7 @@ export const site = {
   tagline: "Motorbike taxi rides across Khulna.",
   description:
     "Book a motorbike taxi anywhere in Khulna. Verified riders, a helmet on every ride, clear fares, and cash payment at drop-off.",
-  url: "https://khulnajabo.com",
+  url: "https://khulna-jabo.netlify.app",
   phone: {
     display: "+880 1911-678797",
     tel: "+8801911678797",
