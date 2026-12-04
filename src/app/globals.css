@@ -1,26 +1,147 @@
+@layer theme, base, components, utilities;
+
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* HeroUI v3, imported selectively — only the components this page renders. */
+@import "@heroui/styles/base";
+@import "@heroui/styles/base/scrollbar.css" layer(base);
+@import "@heroui/styles/components/button.css" layer(components);
+@import "@heroui/styles/components/link.css" layer(components);
+@import "@heroui/styles/components/card.css" layer(components);
+@import "@heroui/styles/components/chip.css" layer(components);
+@import "@heroui/styles/components/accordion.css" layer(components);
+@import "@heroui/styles/components/table.css" layer(components);
+@import "@heroui/styles/components/textfield.css" layer(components);
+@import "@heroui/styles/components/input.css" layer(components);
+@import "@heroui/styles/components/label.css" layer(components);
+@import "@heroui/styles/components/field-error.css" layer(components);
+@import "@heroui/styles/themes/default";
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+ * Khulna Jabo theme
+ * One accent, one radius scale, one border, one shadow family.
+ * Change --brand-accent to re-colour the whole page.
+ */
+:root {
+  --brand-accent: oklch(0.51 0.195 314);
+  --brand-accent-soft: oklch(0.972 0.016 314);
+
+  --background: oklch(0.982 0.006 312);
+  --foreground: oklch(0.225 0.022 300);
+
+  --surface: oklch(1 0 0);
+  --surface-foreground: var(--foreground);
+  --surface-secondary: oklch(0.965 0.008 312);
+  --surface-tertiary: oklch(0.945 0.012 312);
+  --overlay: oklch(1 0 0);
+  --overlay-foreground: var(--foreground);
+
+  --muted: oklch(0.5 0.018 300);
+
+  --default: oklch(0.95 0.009 312);
+  --default-foreground: var(--foreground);
+
+  --accent: var(--brand-accent);
+  --accent-foreground: oklch(0.99 0.005 312);
+  --accent-hover: oklch(0.46 0.19 314);
+  --accent-soft: color-mix(in oklab, var(--brand-accent) 10%, transparent);
+  --accent-soft-foreground: color-mix(
+    in oklab,
+    var(--brand-accent) 74%,
+    var(--foreground) 26%
+  );
+  --accent-soft-hover: color-mix(in oklab, var(--brand-accent) 15%, transparent);
+
+  --success: oklch(0.64 0.16 152);
+  --success-foreground: oklch(0.99 0.005 152);
+
+  --field-background: oklch(1 0 0);
+  --field-foreground: var(--foreground);
+  --field-placeholder: oklch(0.58 0.014 300);
+  --field-border: oklch(0.895 0.012 312);
+  --field-border-width: 1px;
+
+  --border: oklch(0.895 0.012 312);
+  --separator: oklch(0.93 0.01 312);
+  --focus: var(--brand-accent);
+  --link: var(--brand-accent);
+
+  /* Large, soft corners: cards land at 30px, fields at 16px. */
+  --radius: 0.625rem;
+  --field-radius: calc(var(--radius) * 1.6);
+
+  /* Layered, quiet shadows with a hint of the brand hue. */
+  --surface-shadow:
+    0 1px 2px 0 oklch(0.25 0.03 310 / 4%),
+    0 10px 30px -18px oklch(0.25 0.03 310 / 28%);
+  --overlay-shadow:
+    0 2px 4px 0 oklch(0.25 0.03 310 / 5%),
+    0 24px 60px -24px oklch(0.25 0.03 310 / 30%);
+  --field-shadow: 0 1px 2px 0 oklch(0.25 0.03 310 / 5%);
+  --raised-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 22%),
+    0 8px 20px -12px oklch(0.35 0.14 314 / 55%);
+  --pressed-shadow: inset 0 2px 4px 0 oklch(0.25 0.03 310 / 18%);
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
 }
 
 body {
-  background: var(--background);
+  font-family: var(--font-sans);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@layer components {
+  .card {
+    border: var(--border-width) solid var(--border);
+  }
+
+  .button {
+    border: var(--border-width) solid transparent;
+  }
+
+  .button--primary {
+    border-color: color-mix(in oklab, var(--accent) 78%, black);
+    box-shadow: var(--raised-shadow);
+  }
+
+  .button--primary:active,
+  .button--primary[data-pressed="true"] {
+    box-shadow: var(--pressed-shadow);
+  }
+
+  .button--secondary,
+  .button--outline {
+    border-color: var(--border);
+  }
+
+  .chip {
+    border: var(--border-width) solid
+      color-mix(in oklab, var(--chip-bg) 82%, var(--chip-fg));
+  }
 }

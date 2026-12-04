@@ -1,5 +1,5 @@
 {
-  "name": "kjs",
+  "name": "khulna-jabo",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,9 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@heroui/react": "^3.2.8",
+    "@heroui/styles": "^3.2.8",
+    "lucide-react": "^1.86.0",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "tailwind-variants": "^4.1.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -23,5 +27,6 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
-  "packageManager": "pnpm@11.15.0"
+  "packageManager": "pnpm@11.15.0",
+  "description": "Single-page landing site for Khulna Jabo, a motorbike taxi service in Khulna, Bangladesh."
 }

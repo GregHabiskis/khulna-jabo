@@ -1,0 +1,99 @@
+import { Link } from "@heroui/react";
+import { MapPin, MessageCircle, Motorbike, Phone } from "lucide-react";
+import { site } from "@/config/site";
+
+const footerLinks = [
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Why us", href: "#why-us" },
+  { label: "Fares", href: "#fares" },
+  { label: "Coverage", href: "#coverage" },
+  { label: "Safety", href: "#safety" },
+  { label: "FAQ", href: "#faq" },
+  { label: "Book a ride", href: "#book" },
+];
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-border/80 bg-surface">
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_1fr]">
+          <div>
+            <a
+              href="#main"
+              className="inline-flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            >
+              <span className="flex size-9 items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-[var(--raised-shadow)]">
+                <Motorbike className="size-5" aria-hidden="true" />
+              </span>
+              <span className="text-[15px] font-semibold tracking-tight">
+                {site.name}
+              </span>
+            </a>
+            <p className="mt-4 max-w-xs text-sm leading-6 text-muted">
+              {site.tagline} Verified riders, a helmet on every ride, and cash
+              at drop-off.
+            </p>
+            <p className="mt-4 flex items-center gap-2 text-sm text-muted">
+              <MapPin className="size-4" aria-hidden="true" />
+              {site.location.label}
+            </p>
+          </div>
+
+          <nav aria-label="Footer navigation">
+            <h2 className="text-sm font-semibold">Explore</h2>
+            <ul className="mt-4 grid gap-2.5">
+              {footerLinks.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className="rounded-sm text-sm text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            <h2 className="text-sm font-semibold">Contact</h2>
+            <ul className="mt-4 grid gap-3">
+              <li>
+                <Link
+                  href={site.phone.call}
+                  className="inline-flex items-center gap-2 text-sm text-muted no-underline hover:text-foreground hover:no-underline"
+                >
+                  <Phone className="size-4" aria-hidden="true" />
+                  {site.phone.display}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={site.phone.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm text-muted no-underline hover:text-foreground hover:no-underline"
+                >
+                  <MessageCircle className="size-4" aria-hidden="true" />
+                  WhatsApp
+                </Link>
+              </li>
+            </ul>
+
+            <h2 className="mt-6 text-sm font-semibold">Areas</h2>
+            <p className="mt-3 text-sm leading-6 text-muted">
+              {site.serviceAreas.join(" · ")}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-col gap-2 border-t border-border/70 pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © 2026 {site.name}. All rights reserved.
+          </p>
+          <p>Motorbike taxi rides across Khulna, Bangladesh.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

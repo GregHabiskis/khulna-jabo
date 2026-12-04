@@ -1,0 +1,459 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  Button,
+  Card,
+  FieldError,
+  Input,
+  Label,
+  Link,
+  TextField,
+} from "@heroui/react";
+import {
+  AlertCircle,
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  LoaderCircle,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
+import { site } from "@/config/site";
+
+type Field = "name" | "phone" | "pickup" | "destination" | "date";
+type FormValues = Record<Field, string>;
+type FormErrors = Partial<Record<Field, string>>;
+type Status = "idle" | "submitting" | "success" | "error";
+
+const emptyValues: FormValues = {
+  name: "",
+  phone: "",
+  pickup: "",
+  destination: "",
+  date: "",
+};
+
+const areaListId = "coverage-areas";
+
+function localToday() {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+
+  return local.toISOString().slice(0, 10);
+}
+
+function validate(values: FormValues): FormErrors {
+  const errors: FormErrors = {};
+  const name = values.name.trim();
+  const phone = values.phone.replace(/[\s-]/g, "");
+  const pickup = values.pickup.trim();
+  const destination = values.destination.trim();
+
+  if (!name) {
+    errors.name = "Enter your name.";
+  } else if (name.length < 2) {
+    errors.name = "Enter at least 2 characters.";
+  }
+
+  if (!phone) {
+    errors.phone = "Enter your phone number.";
+  } else if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(phone)) {
+    errors.phone = "Enter a valid number, like 01711-123456.";
+  }
+
+  if (!pickup) {
+    errors.pickup = "Enter your pickup point.";
+  } else if (pickup.length < 2) {
+    errors.pickup = "Enter a little more detail.";
+  }
+
+  if (!destination) {
+    errors.destination = "Enter your destination.";
+  } else if (destination.length < 2) {
+    errors.destination = "Enter a little more detail.";
+  }
+
+  if (!values.date) {
+    errors.date = "Choose a ride date.";
+  } else if (values.date < localToday()) {
+    errors.date = "Choose today or a later date.";
+  }
+
+  return errors;
+}
+
+export default function LeadForm() {
+  const [values, setValues] = useState<FormValues>(emptyValues);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [status, setStatus] = useState<Status>("idle");
+  const [submitted, setSubmitted] = useState<FormValues | null>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const dateRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (dateRef.current) dateRef.current.min = localToday();
+  }, []);
+
+  useEffect(() => {
+    if (status === "success") successRef.current?.focus();
+    if (status === "error") errorRef.current?.focus();
+  }, [status]);
+
+  function update(field: Field, value: string) {
+    setValues((current) => ({ ...current, [field]: value }));
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+
+      return next;
+    });
+    if (status === "error") setStatus("idle");
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "submitting") return;
+
+    const nextErrors = validate(values);
+    setErrors(nextErrors);
+
+    const firstError = (Object.keys(nextErrors) as Field[])[0];
+    if (firstError) {
+      setStatus("idle");
+      document.getElementById(`ride-${firstError}`)?.focus();
+
+      return;
+    }
+
+    setStatus("submitting");
+
+    const body = new URLSearchParams({
+      "form-name": "ride-request",
+      name: values.name.trim(),
+      phone: values.phone.replace(/[\s-]/g, ""),
+      pickup: values.pickup.trim(),
+      destination: values.destination.trim(),
+      date: values.date,
+      "bot-field": "",
+    });
+
+    try {
+      const response = await fetch("/__forms.html", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(),
+      });
+
+      if (!response.ok) throw new Error("Request failed");
+
+      setSubmitted({ ...values });
+      setStatus("success");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  function resetForm() {
+    setValues(emptyValues);
+    setErrors({});
+    setSubmitted(null);
+    setStatus("idle");
+  }
+
+  const whatsappHref = submitted
+    ? site.phone.whatsapp +
+      "?text=" +
+      encodeURIComponent(
+        `Hello ${site.name}, I would like a motorbike ride.\nName: ${submitted.name.trim()}\nPhone: ${submitted.phone}\nPickup: ${submitted.pickup.trim()}\nDestination: ${submitted.destination.trim()}\nDate: ${submitted.date}`,
+      )
+    : site.phone.whatsapp;
+
+  return (
+    <section
+      id="book"
+      aria-labelledby="book-title"
+      className="scroll-mt-24 border-t border-border/70 bg-surface-secondary/40"
+    >
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+        <div className="lg:pt-2">
+          <h2
+            id="book-title"
+            className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"
+          >
+            Book your ride.
+          </h2>
+          <p className="mt-3 max-w-md text-base leading-7 text-muted">
+            Tell us where you are going. A verified rider calls you back to
+            confirm the pickup and the fare.
+          </p>
+
+          <div className="mt-7 grid gap-3">
+            <Link
+              href={site.phone.call}
+              className="flex items-center gap-3 rounded-2xl border border-border/80 bg-surface p-4 no-underline shadow-surface transition-colors hover:border-accent/30 hover:no-underline"
+            >
+              <span className="flex size-10 items-center justify-center rounded-2xl bg-accent-soft text-accent-soft-foreground">
+                <Phone className="size-4" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-xs text-muted">Call to book</span>
+                <span className="mt-0.5 block text-sm font-medium text-foreground">
+                  {site.phone.display}
+                </span>
+              </span>
+            </Link>
+
+            <Link
+              href={site.phone.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 rounded-2xl border border-border/80 bg-surface p-4 no-underline shadow-surface transition-colors hover:border-accent/30 hover:no-underline"
+            >
+              <span className="flex size-10 items-center justify-center rounded-2xl bg-accent-soft text-accent-soft-foreground">
+                <MessageCircle className="size-4" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-xs text-muted">Message us</span>
+                <span className="mt-0.5 block text-sm font-medium text-foreground">
+                  WhatsApp
+                </span>
+              </span>
+            </Link>
+          </div>
+
+          <p className="mt-5 text-xs leading-5 text-muted">
+            Cash payment at drop-off. {site.fares.note}
+          </p>
+        </div>
+
+        <Card className="gap-0 rounded-3xl border-border/80 bg-surface p-6 shadow-overlay sm:p-8">
+          {status === "success" && submitted ? (
+            <div
+              ref={successRef}
+              tabIndex={-1}
+              role="status"
+              className="outline-none"
+            >
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent-soft-foreground">
+                <CheckCircle2 className="size-6" aria-hidden="true" />
+              </span>
+              <h3 className="mt-5 text-xl font-semibold tracking-tight">
+                Request sent.
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Thanks, {submitted.name.trim()}. We have your trip from{" "}
+                <span className="font-medium text-foreground">
+                  {submitted.pickup.trim()}
+                </span>{" "}
+                to{" "}
+                <span className="font-medium text-foreground">
+                  {submitted.destination.trim()}
+                </span>{" "}
+                on{" "}
+                <span className="font-medium text-foreground">
+                  {submitted.date}
+                </span>
+                . A rider will call {submitted.phone} to confirm.
+              </p>
+
+              <div className="mt-5 rounded-2xl border border-border/80 bg-surface-secondary/60 p-4">
+                <p className="text-xs font-medium text-muted">Next step</p>
+                <p className="mt-1 text-sm leading-6">
+                  If a rider has not called within a few minutes, message the
+                  same details on WhatsApp.
+                </p>
+                <Link
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-2 text-sm font-medium no-underline hover:no-underline"
+                >
+                  <MessageCircle className="size-4" aria-hidden="true" />
+                  Send on WhatsApp
+                </Link>
+              </div>
+
+              <Button
+                variant="secondary"
+                className="mt-5 w-full font-medium"
+                onPress={resetForm}
+              >
+                Book another ride
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-lg font-semibold tracking-tight">
+                  Ride request
+                </h3>
+                <span className="text-xs text-muted">All fields required</span>
+              </div>
+
+              {status === "error" ? (
+                <div
+                  ref={errorRef}
+                  tabIndex={-1}
+                  role="alert"
+                  className="mt-5 flex gap-3 rounded-2xl border border-danger/25 bg-danger-soft p-4 outline-none"
+                >
+                  <AlertCircle
+                    className="mt-0.5 size-4 shrink-0 text-danger"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="text-sm font-medium text-danger-soft-foreground">
+                      We could not send your request.
+                    </p>
+                    <p className="mt-1 text-sm leading-6 text-danger-soft-foreground">
+                      Check your connection and try again, or call us at{" "}
+                      <a
+                        href={site.phone.call}
+                        className="font-medium underline underline-offset-4"
+                      >
+                        {site.phone.display}
+                      </a>
+                      .
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <TextField
+                  className="sm:col-span-2"
+                  name="name"
+                  isRequired
+                  isInvalid={Boolean(errors.name)}
+                >
+                  <Label htmlFor="ride-name">Name</Label>
+                  <Input
+                    id="ride-name"
+                    placeholder="Your full name"
+                    autoComplete="name"
+                    value={values.name}
+                    onChange={(event) => update("name", event.target.value)}
+                  />
+                  <FieldError>{errors.name}</FieldError>
+                </TextField>
+
+                <TextField
+                  className="sm:col-span-2"
+                  name="phone"
+                  type="tel"
+                  isRequired
+                  isInvalid={Boolean(errors.phone)}
+                >
+                  <Label htmlFor="ride-phone">Phone Number</Label>
+                  <Input
+                    id="ride-phone"
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="01711-123456"
+                    autoComplete="tel"
+                    value={values.phone}
+                    onChange={(event) => update("phone", event.target.value)}
+                  />
+                  <FieldError>{errors.phone}</FieldError>
+                </TextField>
+
+                <TextField
+                  name="pickup"
+                  isRequired
+                  isInvalid={Boolean(errors.pickup)}
+                >
+                  <Label htmlFor="ride-pickup">Pickup Location</Label>
+                  <Input
+                    id="ride-pickup"
+                    placeholder="Where should we meet you?"
+                    list={areaListId}
+                    value={values.pickup}
+                    onChange={(event) => update("pickup", event.target.value)}
+                  />
+                  <FieldError>{errors.pickup}</FieldError>
+                </TextField>
+
+                <TextField
+                  name="destination"
+                  isRequired
+                  isInvalid={Boolean(errors.destination)}
+                >
+                  <Label htmlFor="ride-destination">Destination</Label>
+                  <Input
+                    id="ride-destination"
+                    placeholder="Where are you going?"
+                    list={areaListId}
+                    value={values.destination}
+                    onChange={(event) =>
+                      update("destination", event.target.value)
+                    }
+                  />
+                  <FieldError>{errors.destination}</FieldError>
+                </TextField>
+
+                <div className="sm:col-span-2">
+                  <TextField
+                    name="date"
+                    isRequired
+                    isInvalid={Boolean(errors.date)}
+                  >
+                    <Label htmlFor="ride-date">Date</Label>
+                    <Input
+                      ref={dateRef}
+                      id="ride-date"
+                      type="date"
+                      value={values.date}
+                      onChange={(event) => update("date", event.target.value)}
+                    />
+                    <FieldError>{errors.date}</FieldError>
+                  </TextField>
+                </div>
+              </div>
+
+              <datalist id={areaListId}>
+                {site.serviceAreas.map((area) => (
+                  <option key={area} value={area} />
+                ))}
+              </datalist>
+
+              <Button
+                type="submit"
+                size="lg"
+                fullWidth
+                isDisabled={status === "submitting"}
+                className="mt-6 font-medium"
+              >
+                {status === "submitting" ? (
+                  <>
+                    <LoaderCircle
+                      className="size-4 animate-spin motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                    Sending request
+                  </>
+                ) : (
+                  <>
+                    Request ride
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </>
+                )}
+              </Button>
+
+              <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-xs leading-5 text-muted">
+                <CalendarDays
+                  className="mt-0.5 size-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                By requesting a ride, you agree to be contacted about this
+                booking.
+              </p>
+            </form>
+          )}
+        </Card>
+      </div>
+    </section>
+  );
+}
