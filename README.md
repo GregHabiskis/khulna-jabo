@@ -104,9 +104,10 @@ deployed site.
 
 Pushes to `main` trigger a Netlify build from the connected GitHub repository.
 `netlify.toml` sets the build command (`pnpm build`), the publish directory
-(`.next`), `NODE_VERSION = "22"`, and HTML form detection. Do not add
-`@netlify/plugin-nextjs` manually — Netlify's automatic Next.js runtime
-handles the build.
+(`.next`), `NODE_VERSION = "22"`, and HTML form detection. It also declares
+`@netlify/plugin-nextjs`: Netlify auto-installs the runtime for sites imported
+through its UI, but this project was linked through the API, so the plugin is
+listed explicitly.
 
 To deploy from this machine instead of pushing:
 
