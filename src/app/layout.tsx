@@ -9,7 +9,7 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
 });
 
-const title = site.name + " — Motorbike taxi rides in Khulna";
+const title = site.pageTitle;
 const description = site.description;
 
 export const metadata: Metadata = {
@@ -55,7 +55,7 @@ const jsonLd = {
   address: {
     "@type": "PostalAddress",
     addressLocality: site.location.city,
-    addressRegion: "Khulna Division",
+    addressRegion: site.location.region,
     addressCountry: "BD",
   },
   areaServed: site.serviceAreas.map((area) => ({
@@ -76,12 +76,12 @@ export default function RootLayout({
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
         >
-          Skip to content
+          {site.skipLink}
         </a>
         {children}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       </body>
     </html>

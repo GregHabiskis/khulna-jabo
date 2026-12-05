@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Netlify build output, regenerated on every deploy:
     ".netlify/**",
+    "tina/__generated__/**",
+    "public/admin/**",
   ]),
 ]);
 

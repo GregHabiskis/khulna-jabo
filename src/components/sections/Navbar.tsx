@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { Button, buttonVariants, Link } from "@heroui/react";
 import { Menu, MessageCircle, Motorbike, Phone, X } from "lucide-react";
 import { site } from "@/config/site";
+import copy from "../../../content/site/navbar.json";
 
 const navLinks = [
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Fares", href: "#fares" },
-  { label: "Coverage", href: "#coverage" },
-  { label: "Safety", href: "#safety" },
-  { label: "FAQ", href: "#faq" },
+  { label: copy.links.howItWorks, href: "#how-it-works" },
+  { label: copy.links.fares, href: "#fares" },
+  { label: copy.links.coverage, href: "#coverage" },
+  { label: copy.links.safety, href: "#safety" },
+  { label: copy.links.faq, href: "#faq" },
 ];
 
 export default function Navbar() {
@@ -41,7 +42,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 sm:h-[4.5rem] sm:px-8">
+      <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 sm:h-[4.5rem] sm:px-8">
         <a
           href="#main"
           className="flex shrink-0 items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -60,8 +61,8 @@ export default function Navbar() {
         </a>
 
         <nav
-          aria-label="Main navigation"
-          className="ml-auto hidden items-center gap-0.5 lg:flex"
+          aria-label={copy.mainNavigationLabel}
+          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 lg:flex"
         >
           {navLinks.map((link) => (
             <a
@@ -74,21 +75,21 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-3">
+        <div className="ml-auto flex items-center gap-2">
           <Link
             href={site.phone.call}
             className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted no-underline hover:bg-default hover:text-foreground hover:no-underline md:inline-flex"
           >
             <Phone className="size-4" aria-hidden="true" />
             <span className="hidden xl:inline">{site.phone.display}</span>
-            <span className="xl:hidden">Call</span>
+            <span className="xl:hidden">{copy.callLabel}</span>
           </Link>
 
           <a
             href="#book"
             className={buttonVariants({ size: "sm", className: "font-medium" })}
           >
-            Book a ride
+            {copy.bookLabel}
           </a>
 
           <Button
@@ -97,7 +98,7 @@ export default function Navbar() {
             size="sm"
             variant="secondary"
             className="lg:hidden"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? copy.closeMenuLabel : copy.openMenuLabel}
             aria-expanded={open}
             aria-controls="mobile-menu"
             onPress={() => setOpen((value) => !value)}
@@ -116,13 +117,13 @@ export default function Navbar() {
           id="mobile-menu"
           className="border-t border-border/80 bg-background px-5 pb-5 pt-3 lg:hidden"
         >
-          <nav aria-label="Mobile navigation" className="grid gap-1">
+          <nav aria-label={copy.mobileNavigationLabel} className="grid gap-1">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-3 text-base font-medium text-foreground transition-colors hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="rounded-xl px-3 py-3 text-center text-base font-medium text-foreground transition-colors hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {link.label}
               </a>
@@ -144,7 +145,7 @@ export default function Navbar() {
               className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground no-underline hover:bg-default hover:no-underline"
             >
               <MessageCircle className="size-4 text-muted" aria-hidden="true" />
-              Message on WhatsApp
+              {copy.whatsappLabel}
             </Link>
           </div>
         </div>

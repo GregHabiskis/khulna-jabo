@@ -2,23 +2,13 @@ import { Card, Link, Table } from "@heroui/react";
 import { ArrowRight, Info } from "lucide-react";
 import { site } from "@/config/site";
 
-const rows = [
-  {
-    label: "Base fare",
-    amount: site.fares.base,
-    note: "The starting fare for a ride.",
-  },
-  {
-    label: "Per kilometre",
-    amount: site.fares.perKm,
-    note: "Added for each kilometre travelled.",
-  },
-  {
-    label: "Minimum fare",
-    amount: site.fares.minimum,
-    note: "The lowest fare for a short trip.",
-  },
-];
+import copy from "../../../content/site/fares.json";
+
+const amounts = new Map([
+  ["base", site.fares.base],
+  ["perKm", site.fares.perKm],
+  ["minimum", site.fares.minimum],
+]);
 
 export default function Fares() {
   return (
@@ -33,11 +23,10 @@ export default function Fares() {
             id="fares-title"
             className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"
           >
-            A fare you can work out.
+            {copy.heading}
           </h2>
           <p className="mt-3 text-base leading-7 text-muted">
-            No surge meter and no mystery total. Three numbers cover every trip,
-            and the rider confirms the fare before you set off.
+            {copy.description}
           </p>
 
           <div className="mt-6 flex gap-3 rounded-2xl border border-border/80 bg-accent-soft p-4">
@@ -54,7 +43,7 @@ export default function Fares() {
             href="#book"
             className="mt-6 inline-flex items-center gap-2 text-sm font-medium no-underline hover:no-underline"
           >
-            Book a ride
+            {copy.bookLabel}
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
@@ -63,18 +52,20 @@ export default function Fares() {
           <Table>
             <Table.ScrollContainer>
               <Table.Content
-                aria-label="Motorbike taxi fares in Khulna, in Bangladeshi taka"
+                aria-label={copy.tableLabel}
                 className="sm:min-w-[520px]"
               >
                 <Table.Header>
-                  <Table.Column isRowHeader>Charge</Table.Column>
-                  <Table.Column>Fare ({site.fares.currency})</Table.Column>
+                  <Table.Column isRowHeader>{copy.chargeHeading}</Table.Column>
+                  <Table.Column>
+                    {copy.fareHeadingBefore}{site.fares.currency}{copy.fareHeadingAfter}
+                  </Table.Column>
                   <Table.Column className="hidden sm:table-cell">
-                    What it means
+                    {copy.meaningHeading}
                   </Table.Column>
                 </Table.Header>
                 <Table.Body>
-                  {rows.map((row) => (
+                  {copy.rows.map((row) => (
                     <Table.Row key={row.label}>
                       <Table.Cell>
                         <span className="block font-medium text-foreground">
@@ -87,7 +78,7 @@ export default function Fares() {
                       <Table.Cell>
                         <span className="text-lg font-semibold tabular-nums text-foreground">
                           {site.fares.currency}
-                          {row.amount}
+                          {amounts.get(row.fareKey)}
                         </span>
                       </Table.Cell>
                       <Table.Cell className="hidden text-sm text-muted sm:table-cell">
@@ -101,7 +92,7 @@ export default function Fares() {
 
             <Table.Footer className="px-3 pb-1 pt-3">
               <p className="text-xs leading-5 text-muted">
-                All fares are in BDT and paid in cash at drop-off.
+                {copy.caption}
               </p>
             </Table.Footer>
           </Table>

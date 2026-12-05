@@ -1,6 +1,7 @@
 import { Card, Chip, Link } from "@heroui/react";
 import { MapPin, Phone } from "lucide-react";
 import { site } from "@/config/site";
+import copy from "../../../content/site/coverage.json";
 
 export default function Coverage() {
   return (
@@ -16,12 +17,10 @@ export default function Coverage() {
               id="coverage-title"
               className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"
             >
-              Riders across Khulna.
+              {copy.heading}
             </h2>
             <p className="mt-3 max-w-md text-base leading-7 text-muted">
-              From Sonadanga to Shiromoni, our riders cover the places people
-              actually go. If your stop is near one of these areas, we can
-              usually reach you.
+              {copy.description}
             </p>
 
             <Card className="mt-7 gap-0 rounded-3xl border-border/80 bg-surface p-5 shadow-surface">
@@ -30,10 +29,9 @@ export default function Coverage() {
                   <MapPin className="size-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold">Not on the list?</p>
+                  <p className="text-sm font-semibold">{copy.unlistedHeading}</p>
                   <p className="mt-1 text-sm leading-6 text-muted">
-                    Call us with your pickup point. If a rider is nearby, we
-                    will arrange the trip.
+                    {copy.unlistedDescription}
                   </p>
                   <Link
                     href={site.phone.call}
@@ -49,9 +47,9 @@ export default function Coverage() {
 
           <Card className="gap-0 rounded-3xl border-border/80 bg-surface p-6 shadow-surface sm:p-8">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold">Service areas</h3>
+              <h3 className="text-sm font-semibold">{copy.areasHeading}</h3>
               <Chip size="sm" variant="soft" color="accent">
-                {site.serviceAreas.length} areas
+                {site.serviceAreas.length}{copy.areaCountSuffix}
               </Chip>
             </div>
 
@@ -72,8 +70,7 @@ export default function Coverage() {
             </ul>
 
             <p className="mt-6 border-t border-border/70 pt-5 text-xs leading-5 text-muted">
-              Pickup and drop-off points are confirmed by phone before the ride
-              starts.
+              {copy.caption}
             </p>
           </Card>
         </div>

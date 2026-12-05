@@ -44,3 +44,7 @@ next-env.d.ts
 
 # netlify CLI state
 .netlify
+
+# TinaCMS generated files (commit tina/tina-lock.json)
+/tina/__generated__/
+/public/admin/

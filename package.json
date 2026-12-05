@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm run tina:build && next build",
+    "tina:dev": "tinacms dev --noTelemetry -c \"next dev\"",
+    "tina:build": "node --env-file-if-exists=.env tina/build-admin.mjs",
     "start": "next start",
     "lint": "eslint"
   },
@@ -15,10 +17,12 @@
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwind-variants": "^4.1.0"
+    "tailwind-variants": "^4.1.0",
+    "tinacms": "3.15.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@tinacms/cli": "4.0.5",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

@@ -1,0 +1,46 @@
+{
+  "_template": "settings",
+  "name": "Khulna Jabo",
+  "tagline": "Motorbike taxi rides across Khulna.",
+  "description": "Book a motorbike taxi anywhere in Khulna. Verified riders, a helmet on every ride, clear fares, and cash payment at drop-off.",
+  "pageTitle": "Khulna Jabo — Motorbike taxi rides in Khulna",
+  "skipLink": "Skip to content",
+  "phone": {
+    "display": "+880 1911-678797",
+    "tel": "+8801911678797"
+  },
+  "location": {
+    "city": "Khulna",
+    "country": "Bangladesh",
+    "label": "Khulna, Bangladesh",
+    "region": "Khulna Division"
+  },
+  "hours": {
+    "opens": "09:00",
+    "closes": "19:00",
+    "separator": "to"
+  },
+  "serviceAreas": [
+    "Sonadanga",
+    "Khalishpur",
+    "Daulatpur",
+    "Boyra",
+    "Gollamari",
+    "Shiromoni",
+    "Nirala",
+    "Shibbari More",
+    "Royal Mor",
+    "Zero Point",
+    "KUET",
+    "Khulna University",
+    "Rupsha",
+    "Fulbari Gate"
+  ],
+  "fares": {
+    "currency": "৳",
+    "base": 25,
+    "perKm": 12,
+    "minimum": 30,
+    "note": "Sample launch fares. Your rider confirms the exact fare before pickup."
+  }
+}

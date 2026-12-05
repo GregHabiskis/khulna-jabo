@@ -1,23 +1,13 @@
 import { Card } from "@heroui/react";
 import { HardHat, Share2, ShieldCheck } from "lucide-react";
 
-const pillars = [
-  {
-    icon: ShieldCheck,
-    title: "Verified riders",
-    body: "Every rider is ID-checked and licence-verified before their first trip with us.",
-  },
-  {
-    icon: HardHat,
-    title: "A helmet for you",
-    body: "Ask for the spare helmet when you book. It comes with the ride at no extra cost.",
-  },
-  {
-    icon: Share2,
-    title: "Share your trip",
-    body: "Send your pickup, destination and rider details to someone you trust before you set off.",
-  },
-];
+import copy from "../../../content/site/safety.json";
+
+const icons = new Map([
+  ["shieldCheck", ShieldCheck],
+  ["hardHat", HardHat],
+  ["share", Share2],
+]);
 
 export default function Safety() {
   return (
@@ -32,17 +22,16 @@ export default function Safety() {
             id="safety-title"
             className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"
           >
-            Your safety is the whole point.
+            {copy.heading}
           </h2>
           <p className="mt-3 text-base leading-7 text-muted">
-            A motorbike ride should feel simple and secure. These are the
-            basics we hold every rider to.
+            {copy.description}
           </p>
         </div>
 
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {pillars.map((pillar) => {
-            const Icon = pillar.icon;
+          {copy.pillars.map((pillar) => {
+            const Icon = icons.get(pillar.icon) ?? ShieldCheck;
 
             return (
               <Card
@@ -64,7 +53,7 @@ export default function Safety() {
         </div>
 
         <p className="mt-6 text-sm leading-6 text-muted">
-          Wearing a helmet is required for every passenger on every trip.
+          {copy.caption}
         </p>
       </div>
     </section>

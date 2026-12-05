@@ -29,6 +29,7 @@ test("sends plain text only for non-honeypot ride requests", async (t) => {
     phone: "01711-123456",
     pickup: "x".repeat(201),
     date: "2026-12-12",
+    time: "12:30 PM",
   }))).status, 200);
   assert.equal(fetch.mock.callCount(), 1);
   const [url, options] = fetch.mock.calls[0].arguments;
@@ -36,7 +37,7 @@ test("sends plain text only for non-honeypot ride requests", async (t) => {
   assert.equal(options.method, "POST");
   assert.deepEqual(JSON.parse(options.body), {
     chat_id: "test-chat",
-    text: `New ride request\nName: A & B\nPhone: 01711-123456\nPickup: ${"x".repeat(200)}\nDestination: -\nDate: 2026-12-12\nWhatsApp: https://wa.me/8801711123456`,
+    text: `New ride request\nName: A & B\nPhone: 01711-123456\nPickup: ${"x".repeat(200)}\nDestination: -\nDate: 2026-12-12\nTime: 12:30 PM\nWhatsApp: https://wa.me/8801711123456`,
   });
 
   fetch.mock.mockImplementation(async () => new Response("bad test-token", { status: 403 }));

@@ -1,0 +1,37 @@
+{
+  "_template": "whyUs",
+  "heading": "Built for the way Khulna moves.",
+  "description": "The basics done properly — a rider nearby, a fare you know, and a helmet that comes with the ride.",
+  "features": [
+    {
+      "icon": "zap",
+      "title": "Fast local pickup",
+      "body": "Riders already moving around Khulna, so you spend less time waiting by the road."
+    },
+    {
+      "icon": "wallet",
+      "title": "Fares you can see",
+      "body": "A clear base fare, a per-kilometre rate and a minimum fare — confirmed before you set off."
+    },
+    {
+      "icon": "shieldCheck",
+      "title": "Verified riders",
+      "body": "Every rider is ID-checked and licence-verified before they take a single trip."
+    },
+    {
+      "icon": "hardHat",
+      "title": "A helmet on every ride",
+      "body": "Ask for the spare helmet when you book. It comes with the ride, every time."
+    },
+    {
+      "icon": "banknote",
+      "title": "Pay cash at drop-off",
+      "body": "Settle the fare with the rider when you arrive. No card or wallet needed."
+    },
+    {
+      "icon": "phone",
+      "title": "Book without an app",
+      "body": "Use the form, call us, or send a WhatsApp message. There is nothing to download."
+    }
+  ]
+}

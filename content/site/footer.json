@@ -1,0 +1,20 @@
+{
+  "_template": "footer",
+  "links": {
+    "howItWorks": "How it works",
+    "whyUs": "Why us",
+    "fares": "Fares",
+    "coverage": "Coverage",
+    "safety": "Safety",
+    "faq": "FAQ",
+    "book": "Book a ride"
+  },
+  "descriptionTemplate": "{tagline} Verified riders, a helmet on every ride, and cash at drop-off.",
+  "navigationLabel": "Footer navigation",
+  "exploreHeading": "Explore",
+  "contactHeading": "Contact",
+  "whatsappLabel": "WhatsApp",
+  "areasHeading": "Areas",
+  "copyrightTemplate": "© 2026 {siteName}. All rights reserved.",
+  "locationDescription": "Motorbike taxi rides across Khulna, Bangladesh."
+}

@@ -8,38 +8,16 @@ import {
   Zap,
 } from "lucide-react";
 
-const features = [
-  {
-    icon: Zap,
-    title: "Fast local pickup",
-    body: "Riders already moving around Khulna, so you spend less time waiting by the road.",
-  },
-  {
-    icon: Wallet,
-    title: "Fares you can see",
-    body: "A clear base fare, a per-kilometre rate and a minimum fare — confirmed before you set off.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Verified riders",
-    body: "Every rider is ID-checked and licence-verified before they take a single trip.",
-  },
-  {
-    icon: HardHat,
-    title: "A helmet on every ride",
-    body: "Ask for the spare helmet when you book. It comes with the ride, every time.",
-  },
-  {
-    icon: Banknote,
-    title: "Pay cash at drop-off",
-    body: "Settle the fare with the rider when you arrive. No card or wallet needed.",
-  },
-  {
-    icon: Phone,
-    title: "Book without an app",
-    body: "Use the form, call us, or send a WhatsApp message. There is nothing to download.",
-  },
-];
+import copy from "../../../content/site/whyUs.json";
+
+const icons = new Map([
+  ["zap", Zap],
+  ["wallet", Wallet],
+  ["shieldCheck", ShieldCheck],
+  ["hardHat", HardHat],
+  ["banknote", Banknote],
+  ["phone", Phone],
+]);
 
 export default function WhyUs() {
   return (
@@ -54,17 +32,16 @@ export default function WhyUs() {
             id="why-us-title"
             className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"
           >
-            Built for the way Khulna moves.
+            {copy.heading}
           </h2>
           <p className="mt-3 text-base leading-7 text-muted">
-            The basics done properly — a rider nearby, a fare you know, and a
-            helmet that comes with the ride.
+            {copy.description}
           </p>
         </div>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature) => {
-            const Icon = feature.icon;
+          {copy.features.map((feature) => {
+            const Icon = icons.get(feature.icon) ?? Zap;
 
             return (
               <Card

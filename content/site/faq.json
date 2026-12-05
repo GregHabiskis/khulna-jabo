@@ -1,0 +1,34 @@
+{
+  "_template": "faq",
+  "heading": "Questions, answered.",
+  "description": "The short version of what most passengers ask before their first ride.",
+  "contactBefore": "Still unsure? Call ",
+  "contactAfter": ".",
+  "areaSeparator": ", ",
+  "faqs": [
+    {
+      "question": "How do I book a ride?",
+      "answer": "Fill in the booking form with your name, phone number, pickup point, destination, date and time. You can also call or message us on WhatsApp. A rider calls you back to confirm."
+    },
+    {
+      "question": "How much will my ride cost?",
+      "answer": "Every trip uses the same three numbers: a base fare, a per-kilometre rate, and a minimum fare. The rider confirms the exact fare with you before you set off."
+    },
+    {
+      "question": "Do I need to download an app?",
+      "answer": "No. Khulna Jabo works through this page, a phone call, or WhatsApp. There is no account and nothing to install."
+    },
+    {
+      "question": "Is a helmet provided?",
+      "answer": "Yes. Ask for the spare helmet when you book and the rider will bring it. Wearing a helmet is required for every passenger on every trip."
+    },
+    {
+      "question": "How do I pay?",
+      "answer": "Pay the rider in cash when you reach your destination. No card, wallet, or advance payment is needed."
+    },
+    {
+      "question": "Which areas do you cover?",
+      "answer": "We currently list {areaCount} areas across Khulna, including {areaExamples} and more. If your pickup is not listed, call us and we will check whether a rider is nearby."
+    }
+  ]
+}

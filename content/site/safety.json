@@ -1,0 +1,23 @@
+{
+  "_template": "safety",
+  "heading": "Your safety is the whole point.",
+  "description": "A motorbike ride should feel simple and secure. These are the basics we hold every rider to.",
+  "caption": "Wearing a helmet is required for every passenger on every trip.",
+  "pillars": [
+    {
+      "icon": "shieldCheck",
+      "title": "Verified riders",
+      "body": "Every rider is ID-checked and licence-verified before their first trip with us."
+    },
+    {
+      "icon": "hardHat",
+      "title": "A helmet for you",
+      "body": "Ask for the spare helmet when you book. It comes with the ride at no extra cost."
+    },
+    {
+      "icon": "share",
+      "title": "Share your trip",
+      "body": "Send your pickup, destination and rider details to someone you trust before you set off."
+    }
+  ]
+}

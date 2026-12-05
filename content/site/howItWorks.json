@@ -1,0 +1,23 @@
+{
+  "_template": "howItWorks",
+  "heading": "Three steps, then you're moving.",
+  "description": "No app download. No account. Just a form or a phone call.",
+  "caption": "Most bookings take under a minute.",
+  "steps": [
+    {
+      "number": "01",
+      "title": "Tell us the trip",
+      "body": "Add your name, phone number, pickup, destination and date. It takes less than a minute — no account needed."
+    },
+    {
+      "number": "02",
+      "title": "A rider confirms",
+      "body": "A verified rider nearby calls you to confirm the pickup point and the time they will arrive."
+    },
+    {
+      "number": "03",
+      "title": "Ride and pay cash",
+      "body": "Wear the helmet, hop on, and pay the fare in cash when you reach your destination."
+    }
+  ]
+}

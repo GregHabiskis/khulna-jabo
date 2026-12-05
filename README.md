@@ -9,8 +9,8 @@ fares, browse covered areas, and request a ride.
 Built with Next.js App Router, TypeScript, Tailwind CSS v4, HeroUI v3, and
 lucide-react.
 
-- Static pages, plus one Netlify Function that sends a Telegram notification on each form submission.
-- No admin, auth, database, CMS, page editor, state libraries, form libraries, or UI libraries other than HeroUI v3. The only server-side code is `netlify/functions/submission-created.ts`.
+- Static pages, TinaCMS for editing site content, and a Netlify Function that sends a Telegram notification for each verified ride request.
+- No application database or customer accounts. Netlify Forms still stores ride requests; Tina stores site copy in Git.
 
 ## Requirements
 
@@ -36,21 +36,50 @@ pnpm start
 
 ## Editing content
 
-Nearly everything visitors read lives in one file:
+Tina’s **Site content** collection groups the copy by section, including form
+labels, validation and confirmation messages, navigation, SEO, and shared
+settings. **Settings** contains the brand, phone, hours, service areas, and fares.
+The public site reads the version of `content/site/` in the deployed Git commit.
+No Tina API call is needed to view the site or request a ride.
 
-```text
-src/config/site.ts
+### Edit locally
+
+```fish
+pnpm tina:dev
 ```
 
-That file holds the brand name, tagline, description, site URL, phone number,
-WhatsApp link, service areas, and fare numbers. Change a value there
-and it updates everywhere it is used — navbar, hero, fares table, coverage
-list, footer, metadata, and structured data.
+Open <http://localhost:3000/admin/index.html> for the editor and
+<http://localhost:3000> for the site. Saving in the local editor updates the
+matching JSON file. Review and commit that change when you're ready to publish.
+Use this development editor only on a trusted local machine; it does not
+require a sign-in.
 
-**Before launch:** the phone number and WhatsApp link are the real ones, but
-the fares are sample launch numbers. Replace them in `src/config/site.ts`
-with the live values. `url` is set to the Netlify production URL; change it if
-you connect a custom domain.
+### Enable the live admin
+
+1. In [TinaCloud](https://app.tina.io/), create a project for
+   `GregHabiskis/khulna-jabo`. When installing the Tina GitHub App, grant
+   access to **only this repository**. Use `main` as the production branch.
+2. In the Tina project, allow the production site URL
+   `https://khulna-jabo.netlify.app` and invite only the people who should
+   have edit access.
+3. In **Netlify → Site configuration → Environment variables**, set
+   `NEXT_PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN` (the TinaCloud read-only token)
+   for production builds. Keep `TINA_TOKEN` private and never prefix it with
+   `NEXT_PUBLIC_`. Netlify supplies the branch; `NEXT_PUBLIC_TINA_BRANCH` can
+   override it if needed.
+4. Redeploy, then sign in at
+   <https://khulna-jabo.netlify.app/admin/index.html>. Open **Site content**,
+   select a section, and save. TinaCloud saves to GitHub, then Netlify
+   automatically builds and publishes the saved copy.
+
+Without both build variables, the production admin URL returns 404 rather
+than exposing the unauthenticated local editor. The public site still builds.
+
+Use the international phone number (for example, `+8801911678797`) to control
+both contact links. Enter service hours in `HH:MM` with 24-hour values. Keep
+named placeholders such as `{name}` intact in messages so the booking details
+can be filled in. Fares remain samples; replace them in **Settings** before
+advertising them as live rates.
 
 ### Colours and shape
 
@@ -70,21 +99,16 @@ HeroUI's stylesheet is imported component by component at the top of
 component CSS import there too (for example
 `@import "@heroui/styles/components/badge.css" layer(components);`).
 
-### Copy
-
-Section copy lives in each file under `src/components/sections/`. Areas and
-fare amounts themselves always come from `src/config/site.ts`, so there is only
-one place to update them.
-
 ## The ride request form
 
 The form in `src/components/sections/LeadForm.tsx` checks:
 
-- Name, phone, pickup, destination, and date are all required.
+- Name, phone, pickup, destination, date, and time are all required.
 - Phone numbers are stripped of spaces and hyphens, then matched against
   `^(?:\+?88)?01[3-9]\d{8}$`.
 - Pickup and destination show the coverage-area list as autocomplete options.
 - The date cannot be earlier than today.
+- Ride times must be within the published service hours (Khulna local time).
 
 Nothing is stored in a database. Submissions go to Netlify Forms.
 
@@ -189,6 +213,8 @@ src/app/sitemap.ts               sitemap.xml
 src/app/icon.svg                 Favicon / app icon
 src/components/sections/         Navbar, Hero, HowItWorks, WhyUs, Fares,
                                  Coverage, Safety, Faq, LeadForm, Footer
-src/config/site.ts               Brand, phone, WhatsApp, areas, fares
+content/site/                    Editable TinaCMS documents
+tina/                            Tina admin configuration and field schema
+src/config/site.ts               Shared content and derived contact links
 netlify.toml                     Build and Node settings
 ```

@@ -1,43 +1,20 @@
+import settings from "../../content/site/settings.json";
+import { serviceHours } from "@/lib/ride-time";
+
+const { phone } = settings;
+if (!/^\+[1-9]\d{7,14}$/.test(phone.tel)) {
+  throw new Error("Site settings: use an international phone number, such as +8801911678797.");
+}
+
 export const site = {
-  name: "Khulna Jabo",
-  tagline: "Motorbike taxi rides across Khulna.",
-  description:
-    "Book a motorbike taxi anywhere in Khulna. Verified riders, a helmet on every ride, clear fares, and cash payment at drop-off.",
+  ...settings,
   url: "https://khulna-jabo.netlify.app",
   phone: {
-    display: "+880 1911-678797",
-    tel: "+8801911678797",
-    call: "tel:+8801911678797",
-    whatsapp: "https://wa.me/8801911678797",
+    ...phone,
+    call: `tel:${phone.tel}`,
+    whatsapp: `https://wa.me/${phone.tel.slice(1)}`,
   },
-  location: {
-    city: "Khulna",
-    country: "Bangladesh",
-    label: "Khulna, Bangladesh",
-  },
-  serviceAreas: [
-    "Sonadanga",
-    "Khalishpur",
-    "Daulatpur",
-    "Boyra",
-    "Gollamari",
-    "Shiromoni",
-    "Nirala",
-    "Shibbari More",
-    "Royal Mor",
-    "Zero Point",
-    "KUET",
-    "Khulna University",
-    "Rupsha",
-    "Fulbari Gate",
-  ],
-  fares: {
-    currency: "৳",
-    base: 25,
-    perKm: 12,
-    minimum: 30,
-    note: "Sample launch fares. Your rider confirms the exact fare before pickup.",
-  },
-} as const;
+  serviceHours,
+};
 
 export type Site = typeof site;

@@ -7,6 +7,7 @@ import {
   Phone,
 } from "lucide-react";
 import { site } from "@/config/site";
+import copy from "../../../content/site/hero.json";
 
 const examplePickup = site.serviceAreas[0];
 const exampleDrop = site.serviceAreas[10];
@@ -26,13 +27,11 @@ export default function Hero() {
       <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-16 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-24 lg:pt-24">
         <div>
           <h1 className="max-w-2xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-6xl lg:text-[4.1rem]">
-            Khulna is easier on <span className="text-accent">two wheels.</span>
+            {copy.headingBefore}<span className="text-accent">{copy.headingEmphasis}</span>
           </h1>
 
           <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-            Khulna Jabo is a motorbike taxi for everyday trips — campus, office,
-            bazaar, or a friend&apos;s place across town. Verified riders, a
-            helmet on every ride, and cash at drop-off.
+            {copy.description}
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -43,7 +42,7 @@ export default function Hero() {
                 className: "w-full font-medium sm:w-auto",
               })}
             >
-              Book a ride
+              {copy.bookLabel}
               <ArrowRight className="size-4" aria-hidden="true" />
             </a>
             <a
@@ -55,7 +54,7 @@ export default function Hero() {
               })}
             >
               <Phone className="size-4" aria-hidden="true" />
-              Call now
+              {copy.callLabel}
             </a>
           </div>
 
@@ -66,7 +65,7 @@ export default function Hero() {
             className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-muted no-underline hover:text-foreground hover:no-underline"
           >
             <MessageCircle className="size-4" aria-hidden="true" />
-            Prefer WhatsApp? Message us
+            {copy.whatsappLabel}
           </Link>
 
           <div className="mt-9 grid max-w-md grid-cols-3 gap-4 border-t border-border/80 pt-6">
@@ -74,18 +73,18 @@ export default function Hero() {
               <p className="text-xl font-semibold tabular-nums">
                 {site.serviceAreas.length}
               </p>
-              <p className="mt-1 text-xs leading-5 text-muted">Areas covered</p>
+              <p className="mt-1 text-xs leading-5 text-muted">{copy.areasCoveredLabel}</p>
             </div>
             <div>
               <p className="text-xl font-semibold tabular-nums">
                 {site.fares.currency}
                 {site.fares.minimum}
               </p>
-              <p className="mt-1 text-xs leading-5 text-muted">Minimum fare</p>
+              <p className="mt-1 text-xs leading-5 text-muted">{copy.minimumFareLabel}</p>
             </div>
             <div>
-              <p className="text-xl font-semibold">Cash</p>
-              <p className="mt-1 text-xs leading-5 text-muted">At drop-off</p>
+              <p className="text-xl font-semibold">{copy.cashLabel}</p>
+              <p className="mt-1 text-xs leading-5 text-muted">{copy.dropOffLabel}</p>
             </div>
           </div>
         </div>
@@ -197,7 +196,7 @@ export default function Hero() {
                 className="border-success/20 bg-surface/95"
               >
                 <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-                <Chip.Label>Riders around Khulna</Chip.Label>
+                <Chip.Label>{copy.ridersLabel}</Chip.Label>
               </Chip>
             </div>
 
@@ -209,7 +208,7 @@ export default function Hero() {
                 className="border-accent/15 bg-surface/95"
               >
                 <HardHat className="size-3.5" aria-hidden="true" />
-                <Chip.Label>Helmet included</Chip.Label>
+                <Chip.Label>{copy.helmetLabel}</Chip.Label>
               </Chip>
             </div>
           </div>
@@ -218,10 +217,10 @@ export default function Hero() {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="size-2 rounded-full bg-success" aria-hidden="true" />
-                <p className="text-sm font-medium">Riders around Khulna</p>
+                <p className="text-sm font-medium">{copy.ridersLabel}</p>
               </div>
               <Chip size="sm" variant="secondary">
-                {site.serviceAreas.length} areas
+                {site.serviceAreas.length}{copy.areaCountSuffix}
               </Chip>
             </div>
 
@@ -236,16 +235,16 @@ export default function Hero() {
                 <div className="flex flex-1 justify-between gap-3">
                   <div className="space-y-4">
                     <div>
-                      <p className="text-xs text-muted">Pickup</p>
+                      <p className="text-xs text-muted">{copy.pickupLabel}</p>
                       <p className="text-sm font-medium">{examplePickup}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted">Drop</p>
+                      <p className="text-xs text-muted">{copy.dropLabel}</p>
                       <p className="text-sm font-medium">{exampleDrop}</p>
                     </div>
                   </div>
                   <Chip size="sm" variant="soft" color="accent" className="self-start">
-                    Example
+                    {copy.exampleLabel}
                   </Chip>
                 </div>
               </div>
@@ -253,19 +252,19 @@ export default function Hero() {
 
             <div className="mt-4 flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs text-muted">Example trip</p>
+                <p className="text-xs text-muted">{copy.exampleTripLabel}</p>
                 <p className="mt-1 text-sm font-medium">
-                  {examplePickup} to {exampleDrop}
+                  {examplePickup}{copy.tripSeparator}{exampleDrop}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted">Base fare</p>
+                <p className="text-xs text-muted">{copy.baseFareLabel}</p>
                 <p className="mt-1 text-sm font-semibold tabular-nums">
                   {site.fares.currency}
                   {site.fares.base}{" "}
                   <span className="text-xs font-normal text-muted">
-                    + {site.fares.currency}
-                    {site.fares.perKm}/km
+                    {copy.perKmPrefix}{site.fares.currency}
+                    {site.fares.perKm}{copy.perKmSuffix}
                   </span>
                 </p>
               </div>

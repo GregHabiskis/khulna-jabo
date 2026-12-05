@@ -1,15 +1,16 @@
 import { Link } from "@heroui/react";
 import { MapPin, MessageCircle, Motorbike, Phone } from "lucide-react";
 import { site } from "@/config/site";
+import copy from "../../../content/site/footer.json";
 
 const footerLinks = [
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Why us", href: "#why-us" },
-  { label: "Fares", href: "#fares" },
-  { label: "Coverage", href: "#coverage" },
-  { label: "Safety", href: "#safety" },
-  { label: "FAQ", href: "#faq" },
-  { label: "Book a ride", href: "#book" },
+  { label: copy.links.howItWorks, href: "#how-it-works" },
+  { label: copy.links.whyUs, href: "#why-us" },
+  { label: copy.links.fares, href: "#fares" },
+  { label: copy.links.coverage, href: "#coverage" },
+  { label: copy.links.safety, href: "#safety" },
+  { label: copy.links.faq, href: "#faq" },
+  { label: copy.links.book, href: "#book" },
 ];
 
 export default function Footer() {
@@ -30,8 +31,7 @@ export default function Footer() {
               </span>
             </a>
             <p className="mt-4 max-w-xs text-sm leading-6 text-muted">
-              {site.tagline} Verified riders, a helmet on every ride, and cash
-              at drop-off.
+              {copy.descriptionTemplate.replaceAll("{tagline}", () => site.tagline)}
             </p>
             <p className="mt-4 flex items-center gap-2 text-sm text-muted">
               <MapPin className="size-4" aria-hidden="true" />
@@ -39,8 +39,8 @@ export default function Footer() {
             </p>
           </div>
 
-          <nav aria-label="Footer navigation">
-            <h2 className="text-sm font-semibold">Explore</h2>
+          <nav aria-label={copy.navigationLabel}>
+            <h2 className="text-sm font-semibold">{copy.exploreHeading}</h2>
             <ul className="mt-4 grid gap-2.5">
               {footerLinks.map((link) => (
                 <li key={link.href}>
@@ -56,7 +56,7 @@ export default function Footer() {
           </nav>
 
           <div>
-            <h2 className="text-sm font-semibold">Contact</h2>
+            <h2 className="text-sm font-semibold">{copy.contactHeading}</h2>
             <ul className="mt-4 grid gap-3">
               <li>
                 <Link
@@ -75,12 +75,12 @@ export default function Footer() {
                   className="inline-flex items-center gap-2 text-sm text-muted no-underline hover:text-foreground hover:no-underline"
                 >
                   <MessageCircle className="size-4" aria-hidden="true" />
-                  WhatsApp
+                  {copy.whatsappLabel}
                 </Link>
               </li>
             </ul>
 
-            <h2 className="mt-6 text-sm font-semibold">Areas</h2>
+            <h2 className="mt-6 text-sm font-semibold">{copy.areasHeading}</h2>
             <p className="mt-3 text-sm leading-6 text-muted">
               {site.serviceAreas.join(" · ")}
             </p>
@@ -89,9 +89,9 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-border/70 pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © 2026 {site.name}. All rights reserved.
+            {copy.copyrightTemplate.replaceAll("{siteName}", () => site.name)}
           </p>
-          <p>Motorbike taxi rides across Khulna, Bangladesh.</p>
+          <p>{copy.locationDescription}</p>
         </div>
       </div>
     </footer>

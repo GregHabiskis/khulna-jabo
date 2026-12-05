@@ -34,6 +34,7 @@ export default async function submissionCreated(request: Request) {
       `Pickup: ${clean(fields.pickup)}`,
       `Destination: ${clean(fields.destination)}`,
       `Date: ${clean(fields.date)}`,
+      `Time: ${clean(fields.time)}`,
       `WhatsApp: ${whatsapp}`,
     ].join("\n");
 

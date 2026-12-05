@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Button,
   Card,
@@ -20,8 +20,10 @@ import {
   Phone,
 } from "lucide-react";
 import { site } from "@/config/site";
+import { formatRideTime, isRideTime, rideDaypart } from "@/lib/ride-time";
+import copy from "../../../content/site/leadForm.json";
 
-type Field = "name" | "phone" | "pickup" | "destination" | "date";
+type Field = "name" | "phone" | "pickup" | "destination" | "date" | "time";
 type FormValues = Record<Field, string>;
 type FormErrors = Partial<Record<Field, string>>;
 type Status = "idle" | "submitting" | "success" | "error";
@@ -32,9 +34,25 @@ const emptyValues: FormValues = {
   pickup: "",
   destination: "",
   date: "",
+  time: "",
 };
 
 const areaListId = "coverage-areas";
+
+function formatText(template: string, values: Record<string, string>) {
+  return template.replace(/\{([a-zA-Z]+)\}/g, (token, key: string) =>
+    Object.hasOwn(values, key) ? values[key] : token,
+  );
+}
+
+function renderText(template: string, values: Record<string, ReactNode>) {
+  return template.split(/(\{[a-zA-Z]+\})/g).map((part, index) => {
+    const key = part.slice(1, -1);
+    return part.startsWith("{") && part.endsWith("}") && Object.hasOwn(values, key)
+      ? <Fragment key={index}>{values[key]}</Fragment>
+      : part;
+  });
+}
 
 function localToday() {
   const now = new Date();
@@ -51,33 +69,41 @@ function validate(values: FormValues): FormErrors {
   const destination = values.destination.trim();
 
   if (!name) {
-    errors.name = "Enter your name.";
+    errors.name = copy.fields.name.requiredMessage;
   } else if (name.length < 2) {
-    errors.name = "Enter at least 2 characters.";
+    errors.name = copy.fields.name.invalidMessage;
   }
 
   if (!phone) {
-    errors.phone = "Enter your phone number.";
+    errors.phone = copy.fields.phone.requiredMessage;
   } else if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(phone)) {
-    errors.phone = "Enter a valid number, like 01711-123456.";
+    errors.phone = copy.fields.phone.invalidMessage;
   }
 
   if (!pickup) {
-    errors.pickup = "Enter your pickup point.";
+    errors.pickup = copy.fields.pickup.requiredMessage;
   } else if (pickup.length < 2) {
-    errors.pickup = "Enter a little more detail.";
+    errors.pickup = copy.fields.pickup.invalidMessage;
   }
 
   if (!destination) {
-    errors.destination = "Enter your destination.";
+    errors.destination = copy.fields.destination.requiredMessage;
   } else if (destination.length < 2) {
-    errors.destination = "Enter a little more detail.";
+    errors.destination = copy.fields.destination.invalidMessage;
   }
 
   if (!values.date) {
-    errors.date = "Choose a ride date.";
+    errors.date = copy.fields.date.requiredMessage;
   } else if (values.date < localToday()) {
-    errors.date = "Choose today or a later date.";
+    errors.date = copy.fields.date.invalidMessage;
+  }
+
+  if (!values.time) {
+    errors.time = copy.fields.time.requiredMessage;
+  } else if (!isRideTime(values.time)) {
+    errors.time = formatText(copy.fields.time.invalidTemplate, {
+      serviceHours: site.serviceHours.label,
+    });
   }
 
   return errors;
@@ -137,6 +163,7 @@ export default function LeadForm() {
       pickup: values.pickup.trim(),
       destination: values.destination.trim(),
       date: values.date,
+      time: formatRideTime(values.time),
       "bot-field": "",
     });
 
@@ -167,9 +194,18 @@ export default function LeadForm() {
     ? site.phone.whatsapp +
       "?text=" +
       encodeURIComponent(
-        `Hello ${site.name}, I would like a motorbike ride.\nName: ${submitted.name.trim()}\nPhone: ${submitted.phone}\nPickup: ${submitted.pickup.trim()}\nDestination: ${submitted.destination.trim()}\nDate: ${submitted.date}`,
+        formatText(copy.whatsappTemplate, {
+          siteName: site.name,
+          name: submitted.name.trim(),
+          phone: submitted.phone,
+          pickup: submitted.pickup.trim(),
+          destination: submitted.destination.trim(),
+          date: submitted.date,
+          time: formatRideTime(submitted.time),
+        }),
       )
     : site.phone.whatsapp;
+  const daypart = rideDaypart(values.time) as keyof typeof copy.dayparts | null;
 
   return (
     <section
@@ -183,11 +219,13 @@ export default function LeadForm() {
             id="book-title"
             className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"
           >
-            Book your ride.
+            {copy.heading}
           </h2>
           <p className="mt-3 max-w-md text-base leading-7 text-muted">
-            Tell us where you are going. A verified rider calls you back to
-            confirm the pickup and the fare.
+            {copy.description}
+          </p>
+          <p className="mt-3 text-sm text-muted">
+            {formatText(copy.serviceHoursTemplate, { serviceHours: site.serviceHours.label })}
           </p>
 
           <div className="mt-7 grid gap-3">
@@ -199,7 +237,7 @@ export default function LeadForm() {
                 <Phone className="size-4" aria-hidden="true" />
               </span>
               <span>
-                <span className="block text-xs text-muted">Call to book</span>
+                <span className="block text-xs text-muted">{copy.callLabel}</span>
                 <span className="mt-0.5 block text-sm font-medium text-foreground">
                   {site.phone.display}
                 </span>
@@ -216,16 +254,16 @@ export default function LeadForm() {
                 <MessageCircle className="size-4" aria-hidden="true" />
               </span>
               <span>
-                <span className="block text-xs text-muted">Message us</span>
+                <span className="block text-xs text-muted">{copy.messageLabel}</span>
                 <span className="mt-0.5 block text-sm font-medium text-foreground">
-                  WhatsApp
+                  {copy.whatsappLabel}
                 </span>
               </span>
             </Link>
           </div>
 
           <p className="mt-5 text-xs leading-5 text-muted">
-            Cash payment at drop-off. {site.fares.note}
+            {formatText(copy.paymentTemplate, { faresNote: site.fares.note })}
           </p>
         </div>
 
@@ -241,29 +279,29 @@ export default function LeadForm() {
                 <CheckCircle2 className="size-6" aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-xl font-semibold tracking-tight">
-                Request sent.
+                {copy.successHeading}
               </h3>
               <p className="mt-2 text-sm leading-6 text-muted">
-                Thanks, {submitted.name.trim()}. We have your trip from{" "}
-                <span className="font-medium text-foreground">
-                  {submitted.pickup.trim()}
-                </span>{" "}
-                to{" "}
-                <span className="font-medium text-foreground">
-                  {submitted.destination.trim()}
-                </span>{" "}
-                on{" "}
-                <span className="font-medium text-foreground">
-                  {submitted.date}
-                </span>
-                . A rider will call {submitted.phone} to confirm.
+                {renderText(copy.successTemplate, {
+                  name: submitted.name.trim(),
+                  pickup: <span className="font-medium text-foreground">{submitted.pickup.trim()}</span>,
+                  destination: <span className="font-medium text-foreground">{submitted.destination.trim()}</span>,
+                  schedule: (
+                    <span className="font-medium text-foreground">
+                      {formatText(copy.scheduleTemplate, {
+                        date: submitted.date,
+                        time: formatRideTime(submitted.time),
+                      })}
+                    </span>
+                  ),
+                  phone: submitted.phone,
+                })}
               </p>
 
               <div className="mt-5 rounded-2xl border border-border/80 bg-surface-secondary/60 p-4">
-                <p className="text-xs font-medium text-muted">Next step</p>
+                <p className="text-xs font-medium text-muted">{copy.nextStepHeading}</p>
                 <p className="mt-1 text-sm leading-6">
-                  If a rider has not called within a few minutes, message the
-                  same details on WhatsApp.
+                  {copy.nextStepDescription}
                 </p>
                 <Link
                   href={whatsappHref}
@@ -272,7 +310,7 @@ export default function LeadForm() {
                   className="mt-3 inline-flex items-center gap-2 text-sm font-medium no-underline hover:no-underline"
                 >
                   <MessageCircle className="size-4" aria-hidden="true" />
-                  Send on WhatsApp
+                  {copy.sendWhatsappLabel}
                 </Link>
               </div>
 
@@ -281,16 +319,16 @@ export default function LeadForm() {
                 className="mt-5 w-full font-medium"
                 onPress={resetForm}
               >
-                Book another ride
+                {copy.resetLabel}
               </Button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate>
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-lg font-semibold tracking-tight">
-                  Ride request
+                  {copy.formHeading}
                 </h3>
-                <span className="text-xs text-muted">All fields required</span>
+                <span className="text-xs text-muted">{copy.requiredNotice}</span>
               </div>
 
               {status === "error" ? (
@@ -306,33 +344,35 @@ export default function LeadForm() {
                   />
                   <div>
                     <p className="text-sm font-medium text-danger-soft-foreground">
-                      We could not send your request.
+                      {copy.errorHeading}
                     </p>
                     <p className="mt-1 text-sm leading-6 text-danger-soft-foreground">
-                      Check your connection and try again, or call us at{" "}
-                      <a
-                        href={site.phone.call}
-                        className="font-medium underline underline-offset-4"
-                      >
-                        {site.phone.display}
-                      </a>
-                      .
+                      {renderText(copy.errorTemplate, {
+                        phone: (
+                          <a
+                            href={site.phone.call}
+                            className="font-medium underline underline-offset-4"
+                          >
+                            {site.phone.display}
+                          </a>
+                        ),
+                      })}
                     </p>
                   </div>
                 </div>
               ) : null}
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="mt-6 grid grid-cols-2 gap-4">
                 <TextField
-                  className="sm:col-span-2"
+                  className="min-w-0"
                   name="name"
                   isRequired
                   isInvalid={Boolean(errors.name)}
                 >
-                  <Label htmlFor="ride-name">Name</Label>
+                  <Label htmlFor="ride-name">{copy.fields.name.label}</Label>
                   <Input
                     id="ride-name"
-                    placeholder="Your full name"
+                    placeholder={copy.fields.name.placeholder}
                     autoComplete="name"
                     value={values.name}
                     onChange={(event) => update("name", event.target.value)}
@@ -341,18 +381,18 @@ export default function LeadForm() {
                 </TextField>
 
                 <TextField
-                  className="sm:col-span-2"
+                  className="min-w-0"
                   name="phone"
                   type="tel"
                   isRequired
                   isInvalid={Boolean(errors.phone)}
                 >
-                  <Label htmlFor="ride-phone">Phone Number</Label>
+                  <Label htmlFor="ride-phone">{copy.fields.phone.label}</Label>
                   <Input
                     id="ride-phone"
                     type="tel"
                     inputMode="tel"
-                    placeholder="01711-123456"
+                    placeholder={copy.fields.phone.placeholder}
                     autoComplete="tel"
                     value={values.phone}
                     onChange={(event) => update("phone", event.target.value)}
@@ -361,14 +401,15 @@ export default function LeadForm() {
                 </TextField>
 
                 <TextField
+                  className="col-span-2 min-w-0 sm:col-span-1"
                   name="pickup"
                   isRequired
                   isInvalid={Boolean(errors.pickup)}
                 >
-                  <Label htmlFor="ride-pickup">Pickup Location</Label>
+                  <Label htmlFor="ride-pickup">{copy.fields.pickup.label}</Label>
                   <Input
                     id="ride-pickup"
-                    placeholder="Where should we meet you?"
+                    placeholder={copy.fields.pickup.placeholder}
                     list={areaListId}
                     value={values.pickup}
                     onChange={(event) => update("pickup", event.target.value)}
@@ -377,14 +418,15 @@ export default function LeadForm() {
                 </TextField>
 
                 <TextField
+                  className="col-span-2 min-w-0 sm:col-span-1"
                   name="destination"
                   isRequired
                   isInvalid={Boolean(errors.destination)}
                 >
-                  <Label htmlFor="ride-destination">Destination</Label>
+                  <Label htmlFor="ride-destination">{copy.fields.destination.label}</Label>
                   <Input
                     id="ride-destination"
-                    placeholder="Where are you going?"
+                    placeholder={copy.fields.destination.placeholder}
                     list={areaListId}
                     value={values.destination}
                     onChange={(event) =>
@@ -394,23 +436,50 @@ export default function LeadForm() {
                   <FieldError>{errors.destination}</FieldError>
                 </TextField>
 
-                <div className="sm:col-span-2">
+                <div className="min-w-0">
                   <TextField
                     name="date"
                     isRequired
                     isInvalid={Boolean(errors.date)}
                   >
-                    <Label htmlFor="ride-date">Date</Label>
+                    <Label htmlFor="ride-date">{copy.fields.date.label}</Label>
                     <Input
                       ref={dateRef}
                       id="ride-date"
                       type="date"
+                      className="min-w-0 w-full"
                       value={values.date}
                       onChange={(event) => update("date", event.target.value)}
                     />
                     <FieldError>{errors.date}</FieldError>
                   </TextField>
                 </div>
+                <TextField
+                  className="min-w-0"
+                  name="time"
+                  isRequired
+                  isInvalid={Boolean(errors.time)}
+                >
+                  <Label htmlFor="ride-time">{copy.fields.time.label}</Label>
+                  <Input
+                    id="ride-time"
+                    type="time"
+                    className="min-w-0 w-full"
+                    min={site.serviceHours.opens}
+                    max={site.serviceHours.closes}
+                    step={60}
+                    value={values.time}
+                    onChange={(event) => update("time", event.target.value)}
+                    aria-describedby={values.time && isRideTime(values.time) ? "ride-time-selected" : undefined}
+                  />
+                  {values.time && isRideTime(values.time) ? (
+                    <p id="ride-time-selected" className="text-xs text-muted" aria-live="polite">
+                      {formatRideTime(values.time)}
+                      {daypart ? ` · ${copy.dayparts[daypart]}` : ""}
+                    </p>
+                  ) : null}
+                  <FieldError>{errors.time}</FieldError>
+                </TextField>
               </div>
 
               <datalist id={areaListId}>
@@ -432,11 +501,11 @@ export default function LeadForm() {
                       className="size-4 animate-spin motion-reduce:animate-none"
                       aria-hidden="true"
                     />
-                    Sending request
+                    {copy.submittingLabel}
                   </>
                 ) : (
                   <>
-                    Request ride
+                    {copy.submitLabel}
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </>
                 )}
@@ -447,8 +516,7 @@ export default function LeadForm() {
                   className="mt-0.5 size-3.5 shrink-0"
                   aria-hidden="true"
                 />
-                By requesting a ride, you agree to be contacted about this
-                booking.
+                {copy.contactNotice}
               </p>
             </form>
           )}

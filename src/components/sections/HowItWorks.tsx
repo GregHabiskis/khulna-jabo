@@ -1,22 +1,6 @@
 import { Card } from "@heroui/react";
 
-const steps = [
-  {
-    number: "01",
-    title: "Tell us the trip",
-    body: "Add your name, phone number, pickup, destination and date. It takes less than a minute — no account needed.",
-  },
-  {
-    number: "02",
-    title: "A rider confirms",
-    body: "A verified rider nearby calls you to confirm the pickup point and the time they will arrive.",
-  },
-  {
-    number: "03",
-    title: "Ride and pay cash",
-    body: "Wear the helmet, hop on, and pay the fare in cash when you reach your destination.",
-  },
-];
+import copy from "../../../content/site/howItWorks.json";
 
 export default function HowItWorks() {
   return (
@@ -32,19 +16,19 @@ export default function HowItWorks() {
               id="how-it-works-title"
               className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"
             >
-              Three steps, then you&apos;re moving.
+              {copy.heading}
             </h2>
             <p className="mt-3 text-base leading-7 text-muted">
-              No app download. No account. Just a form or a phone call.
+              {copy.description}
             </p>
           </div>
           <p className="text-sm font-medium text-muted sm:text-right">
-            Most bookings take under a minute.
+            {copy.caption}
           </p>
         </div>
 
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {steps.map((step) => (
+          {copy.steps.map((step) => (
             <Card
               key={step.number}
               className="h-full rounded-3xl border-border/80 bg-surface p-6 shadow-surface sm:p-7"
