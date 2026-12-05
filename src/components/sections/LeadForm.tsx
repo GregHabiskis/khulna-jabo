@@ -61,6 +61,12 @@ function localToday() {
   return local.toISOString().slice(0, 10);
 }
 
+function formatFieldDate(value: string) {
+  const [year, month, day] = value.split("-");
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${day} ${months[Number(month) - 1]}, ${year}`;
+}
+
 function validate(values: FormValues, copy: typeof defaultCopy, site: Site): FormErrors {
   const errors: FormErrors = {};
   const name = values.name.trim();
@@ -454,14 +460,21 @@ export default function LeadForm({
                     isInvalid={Boolean(visibleError("date"))}
                   >
                     <Label htmlFor="ride-date">{copy.fields.date.label}</Label>
-                    <Input
-                      ref={dateRef}
-                      id="ride-date"
-                      type="date"
-                      className="min-w-0 w-full"
-                      value={values.date}
-                      onChange={(event) => update("date", event.target.value)}
-                    />
+                    <div className="group relative min-w-0">
+                      <Input
+                        ref={dateRef}
+                        id="ride-date"
+                        type="date"
+                        className={`min-w-0 w-full ${values.date ? "text-transparent focus:text-foreground" : ""}`}
+                        value={values.date}
+                        onChange={(event) => update("date", event.target.value)}
+                      />
+                      {values.date ? (
+                        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-foreground group-focus-within:hidden">
+                          {formatFieldDate(values.date)}
+                        </span>
+                      ) : null}
+                    </div>
                     <FieldError>{visibleError("date")}</FieldError>
                   </TextField>
                 </div>
@@ -481,12 +494,11 @@ export default function LeadForm({
                     step={60}
                     value={values.time}
                     onChange={(event) => update("time", event.target.value)}
-                    aria-describedby={hasValidTime ? "ride-time-selected" : undefined}
+                    aria-describedby={hasValidTime && daypart ? "ride-time-selected" : undefined}
                   />
-                  {hasValidTime ? (
+                  {hasValidTime && daypart ? (
                     <p id="ride-time-selected" className="text-xs text-muted" aria-live="polite">
-                      {formatRideTime(values.time)}
-                      {daypart ? ` · ${copy.dayparts[daypart]}` : ""}
+                      {copy.dayparts[daypart]}
                     </p>
                   ) : null}
                   <FieldError>{visibleError("time")}</FieldError>
