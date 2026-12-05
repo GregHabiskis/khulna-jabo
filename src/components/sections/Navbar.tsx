@@ -3,18 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, buttonVariants, Link } from "@heroui/react";
 import { Menu, MessageCircle, Motorbike, Phone, X } from "lucide-react";
-import { site } from "@/config/site";
-import copy from "../../../content/site/navbar.json";
+import { site as defaultSite, type Site } from "@/config/site";
+import defaultCopy from "../../../content/site/navbar.json";
 
-const navLinks = [
-  { label: copy.links.howItWorks, href: "#how-it-works" },
-  { label: copy.links.fares, href: "#fares" },
-  { label: copy.links.coverage, href: "#coverage" },
-  { label: copy.links.safety, href: "#safety" },
-  { label: copy.links.faq, href: "#faq" },
-];
-
-export default function Navbar() {
+export default function Navbar({
+  copy = defaultCopy,
+  site = defaultSite,
+}: { copy?: typeof defaultCopy; site?: Site } = {}) {
+  const navLinks = [
+    { label: site.labels.howItWorks, href: "#how-it-works" },
+    { label: site.labels.fares, href: "#fares" },
+    { label: site.labels.coverage, href: "#coverage" },
+    { label: site.labels.safety, href: "#safety" },
+    { label: site.labels.faq, href: "#faq" },
+  ];
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -82,14 +84,14 @@ export default function Navbar() {
           >
             <Phone className="size-4" aria-hidden="true" />
             <span className="hidden xl:inline">{site.phone.display}</span>
-            <span className="xl:hidden">{copy.callLabel}</span>
+            <span className="xl:hidden">{site.labels.call}</span>
           </Link>
 
           <a
             href="#book"
             className={buttonVariants({ size: "sm", className: "font-medium" })}
           >
-            {copy.bookLabel}
+            {site.labels.book}
           </a>
 
           <Button
@@ -145,7 +147,7 @@ export default function Navbar() {
               className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground no-underline hover:bg-default hover:no-underline"
             >
               <MessageCircle className="size-4 text-muted" aria-hidden="true" />
-              {copy.whatsappLabel}
+              {site.labels.whatsapp}
             </Link>
           </div>
         </div>

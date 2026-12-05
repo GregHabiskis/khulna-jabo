@@ -19,9 +19,9 @@ import {
   MessageCircle,
   Phone,
 } from "lucide-react";
-import { site } from "@/config/site";
+import { site as defaultSite, type Site } from "@/config/site";
 import { formatRideTime, isRideTime, rideDaypart } from "@/lib/ride-time";
-import copy from "../../../content/site/leadForm.json";
+import defaultCopy from "../../../content/site/leadForm.json";
 
 type Field = "name" | "phone" | "pickup" | "destination" | "date" | "time";
 type FormValues = Record<Field, string>;
@@ -61,7 +61,7 @@ function localToday() {
   return local.toISOString().slice(0, 10);
 }
 
-function validate(values: FormValues): FormErrors {
+function validate(values: FormValues, copy: typeof defaultCopy, site: Site): FormErrors {
   const errors: FormErrors = {};
   const name = values.name.trim();
   const phone = values.phone.replace(/[\s-]/g, "");
@@ -100,7 +100,7 @@ function validate(values: FormValues): FormErrors {
 
   if (!values.time) {
     errors.time = copy.fields.time.requiredMessage;
-  } else if (!isRideTime(values.time)) {
+  } else if (!isRideTime(values.time, site.serviceHours)) {
     errors.time = formatText(copy.fields.time.invalidTemplate, {
       serviceHours: site.serviceHours.label,
     });
@@ -109,14 +109,25 @@ function validate(values: FormValues): FormErrors {
   return errors;
 }
 
-export default function LeadForm() {
+export default function LeadForm({
+  copy = defaultCopy,
+  site = defaultSite,
+  preview = false,
+}: { copy?: typeof defaultCopy; site?: Site; preview?: boolean } = {}) {
   const [values, setValues] = useState<FormValues>(emptyValues);
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [validatedFields, setValidatedFields] = useState<Field[]>([]);
   const [status, setStatus] = useState<Status>("idle");
   const [submitted, setSubmitted] = useState<FormValues | null>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
+  const hasValidTime = isRideTime(values.time, site.serviceHours);
+  const invalidSelectedTime = values.time !== "" && !hasValidTime;
+  const errors = validatedFields.length || invalidSelectedTime ? validate(values, copy, site) : {};
+  const visibleError = (field: Field) =>
+    validatedFields.includes(field) || (field === "time" && invalidSelectedTime)
+      ? errors[field]
+      : undefined;
 
   useEffect(() => {
     if (dateRef.current) dateRef.current.min = localToday();
@@ -129,13 +140,7 @@ export default function LeadForm() {
 
   function update(field: Field, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
-    setErrors((current) => {
-      if (!current[field]) return current;
-      const next = { ...current };
-      delete next[field];
-
-      return next;
-    });
+    setValidatedFields((current) => current.filter((key) => key !== field));
     if (status === "error") setStatus("idle");
   }
 
@@ -143,14 +148,20 @@ export default function LeadForm() {
     event.preventDefault();
     if (status === "submitting") return;
 
-    const nextErrors = validate(values);
-    setErrors(nextErrors);
+    const nextErrors = validate(values, copy, site);
+    setValidatedFields(Object.keys(emptyValues) as Field[]);
 
     const firstError = (Object.keys(nextErrors) as Field[])[0];
     if (firstError) {
       setStatus("idle");
       document.getElementById(`ride-${firstError}`)?.focus();
 
+      return;
+    }
+
+    if (preview) {
+      setSubmitted({ ...values });
+      setStatus("success");
       return;
     }
 
@@ -185,7 +196,7 @@ export default function LeadForm() {
 
   function resetForm() {
     setValues(emptyValues);
-    setErrors({});
+    setValidatedFields([]);
     setSubmitted(null);
     setStatus("idle");
   }
@@ -205,7 +216,7 @@ export default function LeadForm() {
         }),
       )
     : site.phone.whatsapp;
-  const daypart = rideDaypart(values.time) as keyof typeof copy.dayparts | null;
+  const daypart = rideDaypart(values.time, site.serviceHours) as keyof typeof copy.dayparts | null;
 
   return (
     <section
@@ -237,7 +248,7 @@ export default function LeadForm() {
                 <Phone className="size-4" aria-hidden="true" />
               </span>
               <span>
-                <span className="block text-xs text-muted">{copy.callLabel}</span>
+                <span className="block text-xs text-muted">{site.labels.call}</span>
                 <span className="mt-0.5 block text-sm font-medium text-foreground">
                   {site.phone.display}
                 </span>
@@ -256,7 +267,7 @@ export default function LeadForm() {
               <span>
                 <span className="block text-xs text-muted">{copy.messageLabel}</span>
                 <span className="mt-0.5 block text-sm font-medium text-foreground">
-                  {copy.whatsappLabel}
+                  {site.labels.whatsapp}
                 </span>
               </span>
             </Link>
@@ -367,7 +378,7 @@ export default function LeadForm() {
                   className="min-w-0"
                   name="name"
                   isRequired
-                  isInvalid={Boolean(errors.name)}
+                  isInvalid={Boolean(visibleError("name"))}
                 >
                   <Label htmlFor="ride-name">{copy.fields.name.label}</Label>
                   <Input
@@ -377,7 +388,7 @@ export default function LeadForm() {
                     value={values.name}
                     onChange={(event) => update("name", event.target.value)}
                   />
-                  <FieldError>{errors.name}</FieldError>
+                  <FieldError>{visibleError("name")}</FieldError>
                 </TextField>
 
                 <TextField
@@ -385,7 +396,7 @@ export default function LeadForm() {
                   name="phone"
                   type="tel"
                   isRequired
-                  isInvalid={Boolean(errors.phone)}
+                  isInvalid={Boolean(visibleError("phone"))}
                 >
                   <Label htmlFor="ride-phone">{copy.fields.phone.label}</Label>
                   <Input
@@ -397,14 +408,14 @@ export default function LeadForm() {
                     value={values.phone}
                     onChange={(event) => update("phone", event.target.value)}
                   />
-                  <FieldError>{errors.phone}</FieldError>
+                  <FieldError>{visibleError("phone")}</FieldError>
                 </TextField>
 
                 <TextField
                   className="col-span-2 min-w-0 sm:col-span-1"
                   name="pickup"
                   isRequired
-                  isInvalid={Boolean(errors.pickup)}
+                  isInvalid={Boolean(visibleError("pickup"))}
                 >
                   <Label htmlFor="ride-pickup">{copy.fields.pickup.label}</Label>
                   <Input
@@ -414,14 +425,14 @@ export default function LeadForm() {
                     value={values.pickup}
                     onChange={(event) => update("pickup", event.target.value)}
                   />
-                  <FieldError>{errors.pickup}</FieldError>
+                  <FieldError>{visibleError("pickup")}</FieldError>
                 </TextField>
 
                 <TextField
                   className="col-span-2 min-w-0 sm:col-span-1"
                   name="destination"
                   isRequired
-                  isInvalid={Boolean(errors.destination)}
+                  isInvalid={Boolean(visibleError("destination"))}
                 >
                   <Label htmlFor="ride-destination">{copy.fields.destination.label}</Label>
                   <Input
@@ -433,14 +444,14 @@ export default function LeadForm() {
                       update("destination", event.target.value)
                     }
                   />
-                  <FieldError>{errors.destination}</FieldError>
+                  <FieldError>{visibleError("destination")}</FieldError>
                 </TextField>
 
                 <div className="min-w-0">
                   <TextField
                     name="date"
                     isRequired
-                    isInvalid={Boolean(errors.date)}
+                    isInvalid={Boolean(visibleError("date"))}
                   >
                     <Label htmlFor="ride-date">{copy.fields.date.label}</Label>
                     <Input
@@ -451,14 +462,14 @@ export default function LeadForm() {
                       value={values.date}
                       onChange={(event) => update("date", event.target.value)}
                     />
-                    <FieldError>{errors.date}</FieldError>
+                    <FieldError>{visibleError("date")}</FieldError>
                   </TextField>
                 </div>
                 <TextField
                   className="min-w-0"
                   name="time"
                   isRequired
-                  isInvalid={Boolean(errors.time)}
+                  isInvalid={Boolean(visibleError("time"))}
                 >
                   <Label htmlFor="ride-time">{copy.fields.time.label}</Label>
                   <Input
@@ -470,15 +481,15 @@ export default function LeadForm() {
                     step={60}
                     value={values.time}
                     onChange={(event) => update("time", event.target.value)}
-                    aria-describedby={values.time && isRideTime(values.time) ? "ride-time-selected" : undefined}
+                    aria-describedby={hasValidTime ? "ride-time-selected" : undefined}
                   />
-                  {values.time && isRideTime(values.time) ? (
+                  {hasValidTime ? (
                     <p id="ride-time-selected" className="text-xs text-muted" aria-live="polite">
                       {formatRideTime(values.time)}
                       {daypart ? ` · ${copy.dayparts[daypart]}` : ""}
                     </p>
                   ) : null}
-                  <FieldError>{errors.time}</FieldError>
+                  <FieldError>{visibleError("time")}</FieldError>
                 </TextField>
               </div>
 

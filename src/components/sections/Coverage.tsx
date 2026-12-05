@@ -1,9 +1,12 @@
 import { Card, Chip, Link } from "@heroui/react";
 import { MapPin, Phone } from "lucide-react";
-import { site } from "@/config/site";
-import copy from "../../../content/site/coverage.json";
+import { site as defaultSite, type Site } from "@/config/site";
+import defaultCopy from "../../../content/site/coverage.json";
 
-export default function Coverage() {
+export default function Coverage({
+  copy = defaultCopy,
+  site = defaultSite,
+}: { copy?: typeof defaultCopy; site?: Site } = {}) {
   return (
     <section
       id="coverage"

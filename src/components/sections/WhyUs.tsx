@@ -8,7 +8,7 @@ import {
   Zap,
 } from "lucide-react";
 
-import copy from "../../../content/site/whyUs.json";
+import defaultCopy from "../../../content/site/whyUs.json";
 
 const icons = new Map([
   ["zap", Zap],
@@ -19,7 +19,9 @@ const icons = new Map([
   ["phone", Phone],
 ]);
 
-export default function WhyUs() {
+export default function WhyUs({
+  copy = defaultCopy,
+}: { copy?: typeof defaultCopy } = {}) {
   return (
     <section
       id="why-us"

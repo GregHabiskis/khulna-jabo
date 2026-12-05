@@ -1,17 +1,7 @@
 {
   "_template": "navbar",
-  "links": {
-    "howItWorks": "How it works",
-    "fares": "Fares",
-    "coverage": "Coverage",
-    "safety": "Safety",
-    "faq": "FAQ"
-  },
   "mainNavigationLabel": "Main navigation",
   "mobileNavigationLabel": "Mobile navigation",
-  "callLabel": "Call",
-  "bookLabel": "Book a ride",
   "closeMenuLabel": "Close menu",
-  "openMenuLabel": "Open menu",
-  "whatsappLabel": "Message on WhatsApp"
+  "openMenuLabel": "Open menu"
 }

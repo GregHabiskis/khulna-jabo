@@ -53,6 +53,7 @@ export const siteTemplates: Template[] = [
     name: "settings", label: "Settings and SEO",
     fields: [
       ...texts("name", "tagline", "pageTitle", "skipLink"),
+      group("labels", texts("book", "call", "whatsapp", "howItWorks", "whyUs", "fares", "coverage", "safety", "faq"), "Shared links and buttons"),
       paragraph("description"),
       group("phone", [text("display", "Display number"), text("tel", "International number (e.g. +8801911678797)")]),
       group("location", texts("city", "country", "label", "region")),
@@ -62,20 +63,12 @@ export const siteTemplates: Template[] = [
         text("separator", "Word between opening and closing times"),
       ]),
       { name: "serviceAreas", label: "Service areas", type: "string", list: true, required: true },
-      group("fares", [
-        text("currency"),
-        ...["base", "perKm", "minimum"].map((name): TinaField => ({
-          name, label: fieldLabel(name), type: "number", required: true,
-        })),
-        paragraph("note"),
-      ]),
     ],
   },
   {
     name: "navbar", label: "Header and mobile menu",
     fields: [
-      group("links", texts("howItWorks", "fares", "coverage", "safety", "faq")),
-      ...texts("mainNavigationLabel", "mobileNavigationLabel", "callLabel", "bookLabel", "closeMenuLabel", "openMenuLabel", "whatsappLabel"),
+      ...texts("mainNavigationLabel", "mobileNavigationLabel", "closeMenuLabel", "openMenuLabel"),
     ],
   },
   {
@@ -83,7 +76,7 @@ export const siteTemplates: Template[] = [
     fields: [
       ...texts("headingBefore", "headingEmphasis"),
       paragraph("description"),
-      ...texts("bookLabel", "callLabel", "whatsappLabel", "areasCoveredLabel", "minimumFareLabel", "cashLabel", "dropOffLabel",
+      ...texts("areasCoveredLabel", "minimumFareLabel", "cashLabel", "dropOffLabel",
         "ridersLabel", "helmetLabel", "areaCountSuffix", "pickupLabel", "dropLabel", "exampleLabel", "exampleTripLabel", "tripSeparator",
         "baseFareLabel", "perKmPrefix", "perKmSuffix"),
     ],
@@ -108,8 +101,12 @@ export const siteTemplates: Template[] = [
   {
     name: "fares", label: "Fares table",
     fields: [
+      { name: "base", label: "Base fare", type: "number", required: true },
+      { name: "perKm", label: "Price per kilometre", type: "number", required: true },
+      { name: "minimum", label: "Minimum fare", type: "number", required: true },
+      text("currency", "Currency symbol"), paragraph("note"),
       text("heading"), paragraph("description"),
-      ...texts("bookLabel", "tableLabel", "chargeHeading", "fareHeadingBefore", "fareHeadingAfter", "meaningHeading"),
+      ...texts("tableLabel", "chargeHeading", "fareHeadingBefore", "fareHeadingAfter", "meaningHeading"),
       paragraph("caption"),
       repeat("rows", [choice("fareKey", ["base", "perKm", "minimum"]), text("label"), paragraph("note")], "label"),
     ],
@@ -141,7 +138,7 @@ export const siteTemplates: Template[] = [
     name: "leadForm", label: "Booking form",
     fields: [
       text("heading"), paragraph("description"), paragraph("serviceHoursTemplate", keepTokens),
-      ...texts("callLabel", "messageLabel", "whatsappLabel"), paragraph("paymentTemplate", keepTokens),
+      text("messageLabel"), paragraph("paymentTemplate", keepTokens),
       ...texts("formHeading", "requiredNotice"),
       group("fields", [
         rideField("name", "Name"), rideField("phone", "Phone"), rideField("pickup", "Pickup"),
@@ -159,9 +156,8 @@ export const siteTemplates: Template[] = [
   {
     name: "footer", label: "Footer",
     fields: [
-      group("links", texts("howItWorks", "whyUs", "fares", "coverage", "safety", "faq", "book")),
       paragraph("descriptionTemplate", keepTokens),
-      ...texts("navigationLabel", "exploreHeading", "contactHeading", "whatsappLabel", "areasHeading"),
+      ...texts("navigationLabel", "exploreHeading", "contactHeading", "areasHeading"),
       paragraph("copyrightTemplate", keepTokens), paragraph("locationDescription"),
     ],
   },

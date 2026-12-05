@@ -1,8 +1,10 @@
 import { Card } from "@heroui/react";
 
-import copy from "../../../content/site/howItWorks.json";
+import defaultCopy from "../../../content/site/howItWorks.json";
 
-export default function HowItWorks() {
+export default function HowItWorks({
+  copy = defaultCopy,
+}: { copy?: typeof defaultCopy } = {}) {
   return (
     <section
       id="how-it-works"

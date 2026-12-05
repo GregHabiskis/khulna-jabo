@@ -6,13 +6,16 @@ import {
   MessageCircle,
   Phone,
 } from "lucide-react";
-import { site } from "@/config/site";
-import copy from "../../../content/site/hero.json";
+import { site as defaultSite, type Site } from "@/config/site";
+import defaultCopy from "../../../content/site/hero.json";
 
-const examplePickup = site.serviceAreas[0];
-const exampleDrop = site.serviceAreas[10];
+export default function Hero({
+  copy = defaultCopy,
+  site = defaultSite,
+}: { copy?: typeof defaultCopy; site?: Site } = {}) {
+  const examplePickup = site.serviceAreas[0];
+  const exampleDrop = site.serviceAreas[10];
 
-export default function Hero() {
   return (
     <section className="relative overflow-hidden">
       <div
@@ -42,7 +45,7 @@ export default function Hero() {
                 className: "w-full font-medium sm:w-auto",
               })}
             >
-              {copy.bookLabel}
+              {site.labels.book}
               <ArrowRight className="size-4" aria-hidden="true" />
             </a>
             <a
@@ -54,7 +57,7 @@ export default function Hero() {
               })}
             >
               <Phone className="size-4" aria-hidden="true" />
-              {copy.callLabel}
+              {site.labels.call}
             </a>
           </div>
 
@@ -65,7 +68,7 @@ export default function Hero() {
             className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-muted no-underline hover:text-foreground hover:no-underline"
           >
             <MessageCircle className="size-4" aria-hidden="true" />
-            {copy.whatsappLabel}
+            {site.labels.whatsapp}
           </Link>
 
           <div className="mt-9 grid max-w-md grid-cols-3 gap-4 border-t border-border/80 pt-6">

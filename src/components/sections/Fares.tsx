@@ -1,16 +1,19 @@
 import { Card, Link, Table } from "@heroui/react";
 import { ArrowRight, Info } from "lucide-react";
-import { site } from "@/config/site";
+import { site as defaultSite, type Site } from "@/config/site";
 
-import copy from "../../../content/site/fares.json";
+import defaultCopy from "../../../content/site/fares.json";
 
-const amounts = new Map([
-  ["base", site.fares.base],
-  ["perKm", site.fares.perKm],
-  ["minimum", site.fares.minimum],
-]);
+export default function Fares({
+  copy = defaultCopy,
+  site = defaultSite,
+}: { copy?: typeof defaultCopy; site?: Site } = {}) {
+  const amounts = new Map([
+    ["base", site.fares.base ?? defaultSite.fares.base],
+    ["perKm", site.fares.perKm ?? defaultSite.fares.perKm],
+    ["minimum", site.fares.minimum ?? defaultSite.fares.minimum],
+  ]);
 
-export default function Fares() {
   return (
     <section
       id="fares"
@@ -43,7 +46,7 @@ export default function Fares() {
             href="#book"
             className="mt-6 inline-flex items-center gap-2 text-sm font-medium no-underline hover:no-underline"
           >
-            {copy.bookLabel}
+            {site.labels.book}
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>

@@ -38,7 +38,9 @@ pnpm start
 
 Tina’s **Site content** collection groups the copy by section, including form
 labels, validation and confirmation messages, navigation, SEO, and shared
-settings. **Settings** contains the brand, phone, hours, service areas, and fares.
+settings. **Settings and SEO** contains the brand, phone, hours, service areas,
+and **Shared links and buttons**. Edit a shared label once to update every
+matching navigation link or button. **Fares table** starts with the three prices.
 The public site reads the version of `content/site/` in the deployed Git commit.
 No Tina API call is needed to view the site or request a ride.
 
@@ -60,7 +62,7 @@ require a sign-in.
    `GregHabiskis/khulna-jabo`. When installing the Tina GitHub App, grant
    access to **only this repository**. Use `main` as the production branch.
 2. In the Tina project, allow the production site URL
-   `https://khulna-jabo.netlify.app` and invite only the people who should
+   `https://khulnajabo.netlify.app` and invite only the people who should
    have edit access.
 3. In **Netlify → Site configuration → Environment variables**, set
    `NEXT_PUBLIC_TINA_CLIENT_ID` and `TINA_TOKEN` (the TinaCloud read-only token)
@@ -68,8 +70,9 @@ require a sign-in.
    `NEXT_PUBLIC_`. Netlify supplies the branch; `NEXT_PUBLIC_TINA_BRANCH` can
    override it if needed.
 4. Redeploy, then sign in at
-   <https://khulna-jabo.netlify.app/admin/index.html>. Open **Site content**,
-   select a section, and save. TinaCloud saves to GitHub, then Netlify
+   <https://khulnajabo.netlify.app/admin/index.html>. Open **Site content**
+   and select a section. Edits appear in the preview as you type without
+   changing the public site. Saving writes to GitHub, then Netlify
    automatically builds and publishes the saved copy.
 
 Without both build variables, the production admin URL returns 404 rather
@@ -78,7 +81,7 @@ than exposing the unauthenticated local editor. The public site still builds.
 Use the international phone number (for example, `+8801911678797`) to control
 both contact links. Enter service hours in `HH:MM` with 24-hour values. Keep
 named placeholders such as `{name}` intact in messages so the booking details
-can be filled in. Fares remain samples; replace them in **Settings** before
+can be filled in. Fares remain samples; replace them in **Fares table** before
 advertising them as live rates.
 
 ### Colours and shape
@@ -164,8 +167,8 @@ Forms stores the request even if the Telegram notification fails.
 
 ## Live deployment
 
-- Site: <https://khulna-jabo.netlify.app>
-- Netlify project: <https://app.netlify.com/projects/khulna-jabo>
+- Site: <https://khulnajabo.netlify.app>
+- Netlify project: <https://app.netlify.com/projects/khulnajabo>
 - GitHub: <https://github.com/GregHabiskis/khulna-jabo>
 
 Pushes to `main` trigger a Netlify build from the connected GitHub repository.

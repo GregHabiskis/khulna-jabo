@@ -1,8 +1,12 @@
 {
   "_template": "fares",
+  "base": 25,
+  "perKm": 12,
+  "minimum": 30,
+  "currency": "৳",
+  "note": "Sample launch fares. Your rider confirms the exact fare before pickup.",
   "heading": "A fare you can work out.",
   "description": "No surge meter and no mystery total. Three numbers cover every trip, and the rider confirms the fare before you set off.",
-  "bookLabel": "Book a ride",
   "tableLabel": "Motorbike taxi fares in Khulna, in Bangladeshi taka",
   "chargeHeading": "Charge",
   "fareHeadingBefore": "Fare (",

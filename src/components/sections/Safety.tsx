@@ -1,7 +1,7 @@
 import { Card } from "@heroui/react";
 import { HardHat, Share2, ShieldCheck } from "lucide-react";
 
-import copy from "../../../content/site/safety.json";
+import defaultCopy from "../../../content/site/safety.json";
 
 const icons = new Map([
   ["shieldCheck", ShieldCheck],
@@ -9,7 +9,9 @@ const icons = new Map([
   ["share", Share2],
 ]);
 
-export default function Safety() {
+export default function Safety({
+  copy = defaultCopy,
+}: { copy?: typeof defaultCopy } = {}) {
   return (
     <section
       id="safety"

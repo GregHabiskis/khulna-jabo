@@ -2,19 +2,22 @@
 
 import { Accordion } from "@heroui/react";
 import { ChevronDown } from "lucide-react";
-import { site } from "@/config/site";
+import { site as defaultSite, type Site } from "@/config/site";
 
-import copy from "../../../content/site/faq.json";
+import defaultCopy from "../../../content/site/faq.json";
 
-function fillServiceAreas(answer: string) {
-  return answer.replace(/\{areaCount\}|\{areaExamples\}/g, (token) =>
-    token === "{areaCount}"
-      ? String(site.serviceAreas.length)
-      : site.serviceAreas.slice(0, 4).join(copy.areaSeparator),
-  );
-}
+export default function Faq({
+  copy = defaultCopy,
+  site = defaultSite,
+}: { copy?: typeof defaultCopy; site?: Site } = {}) {
+  function fillServiceAreas(answer: string) {
+    return answer.replace(/\{areaCount\}|\{areaExamples\}/g, (token) =>
+      token === "{areaCount}"
+        ? String(site.serviceAreas.length)
+        : site.serviceAreas.slice(0, 4).join(copy.areaSeparator),
+    );
+  }
 
-export default function Faq() {
   return (
     <section
       id="faq"

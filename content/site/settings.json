@@ -5,6 +5,17 @@
   "description": "Book a motorbike taxi anywhere in Khulna. Verified riders, a helmet on every ride, clear fares, and cash payment at drop-off.",
   "pageTitle": "Khulna Jabo — Motorbike taxi rides in Khulna",
   "skipLink": "Skip to content",
+  "labels": {
+    "book": "Book a ride",
+    "call": "Call now",
+    "whatsapp": "WhatsApp",
+    "howItWorks": "How it works",
+    "whyUs": "Why us",
+    "fares": "Fares",
+    "coverage": "Coverage",
+    "safety": "Safety",
+    "faq": "FAQ"
+  },
   "phone": {
     "display": "+880 1911-678797",
     "tel": "+8801911678797"
@@ -35,12 +46,5 @@
     "Khulna University",
     "Rupsha",
     "Fulbari Gate"
-  ],
-  "fares": {
-    "currency": "৳",
-    "base": 25,
-    "perKm": 12,
-    "minimum": 30,
-    "note": "Sample launch fares. Your rider confirms the exact fare before pickup."
-  }
+  ]
 }

@@ -1,19 +1,22 @@
 import { Link } from "@heroui/react";
 import { MapPin, MessageCircle, Motorbike, Phone } from "lucide-react";
-import { site } from "@/config/site";
-import copy from "../../../content/site/footer.json";
+import { site as defaultSite, type Site } from "@/config/site";
+import defaultCopy from "../../../content/site/footer.json";
 
-const footerLinks = [
-  { label: copy.links.howItWorks, href: "#how-it-works" },
-  { label: copy.links.whyUs, href: "#why-us" },
-  { label: copy.links.fares, href: "#fares" },
-  { label: copy.links.coverage, href: "#coverage" },
-  { label: copy.links.safety, href: "#safety" },
-  { label: copy.links.faq, href: "#faq" },
-  { label: copy.links.book, href: "#book" },
-];
+export default function Footer({
+  copy = defaultCopy,
+  site = defaultSite,
+}: { copy?: typeof defaultCopy; site?: Site } = {}) {
+  const footerLinks = [
+    { label: site.labels.howItWorks, href: "#how-it-works" },
+    { label: site.labels.whyUs, href: "#why-us" },
+    { label: site.labels.fares, href: "#fares" },
+    { label: site.labels.coverage, href: "#coverage" },
+    { label: site.labels.safety, href: "#safety" },
+    { label: site.labels.faq, href: "#faq" },
+    { label: site.labels.book, href: "#book" },
+  ];
 
-export default function Footer() {
   return (
     <footer className="border-t border-border/80 bg-surface">
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
@@ -75,7 +78,7 @@ export default function Footer() {
                   className="inline-flex items-center gap-2 text-sm text-muted no-underline hover:text-foreground hover:no-underline"
                 >
                   <MessageCircle className="size-4" aria-hidden="true" />
-                  {copy.whatsappLabel}
+                  {site.labels.whatsapp}
                 </Link>
               </li>
             </ul>

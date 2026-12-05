@@ -22,7 +22,10 @@ export default defineConfig({
         name: "site",
         path: "content/site",
         format: "json",
-        ui: { allowedActions: { create: false, delete: false } },
+        ui: {
+          allowedActions: { create: false, delete: false, createFolder: false, createNestedFolder: false },
+          router: ({ document }) => `/preview/site/${document._sys.filename}`,
+        },
         templates: siteTemplates,
       },
     ],
