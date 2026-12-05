@@ -4,9 +4,13 @@ A single-page landing site for **Khulna Jabo**, a motorbike taxi service in
 Khulna, Bangladesh. Visitors can see how the service works, check sample
 fares, browse covered areas, and request a ride.
 
+![Preview](preview.png)
+
 Built with Next.js App Router, TypeScript, Tailwind CSS v4, HeroUI v3, and
-lucide-react. The page is fully static — no accounts, database, CMS, or page
-editor.
+lucide-react.
+
+- Static pages, plus one Netlify Function that sends a Telegram notification on each form submission.
+- No admin, auth, database, CMS, page editor, state libraries, form libraries, or UI libraries other than HeroUI v3. The only server-side code is `netlify/functions/submission-created.ts`.
 
 ## Requirements
 
@@ -84,6 +88,9 @@ The form in `src/components/sections/LeadForm.tsx` checks:
 
 Nothing is stored in a database. Submissions go to Netlify Forms.
 
+- Success: confirmation, plus a WhatsApp link to the site config number with
+  the request details prefilled and URL-encoded in the message text.
+
 ### How Netlify Forms is wired
 
 `public/__forms.html` contains a hidden static copy of the form named
@@ -95,6 +102,41 @@ Netlify accepts the submission.
 no Netlify form handler, so the POST fails and the form correctly shows its
 error state and the fallback phone number. Test a real submission on the
 deployed site.
+
+## Telegram notification
+
+Netlify invokes `netlify/functions/submission-created.ts` for verified form
+submissions. It sends plain-text Telegram messages for `ride-request` only and
+ignores submissions with a filled honeypot. The message includes the ride
+details and a WhatsApp link for the rider to contact the customer. Netlify
+Forms stores the request even if the Telegram notification fails.
+
+### Telegram setup
+
+1. Open `@BotFather`, run `/newbot`, and copy the bot token. Keep it private.
+2. Open your bot and send it any message. A bot cannot message you first.
+3. Request `https://api.telegram.org/bot<TOKEN>/getUpdates` using the token
+   locally. Copy `result[].message.chat.id` from your message.
+4. Verify the token and chat ID before deploying. In fish, run:
+
+   ```fish
+   read --silent --prompt-str 'Bot token: ' TELEGRAM_BOT_TOKEN
+   read --prompt-str 'Chat ID: ' TELEGRAM_CHAT_ID
+   curl --fail-with-body --silent --show-error \
+     "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
+     --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" \
+     --data-urlencode 'text=Khulna Jabo setup test'
+   set --erase TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID
+   ```
+
+   Check that Telegram returns `"ok": true` and the message arrives.
+5. In Netlify, open **Site configuration → Environment variables** and set
+   `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for production Functions. Mark
+   the values as secret where available. Do not use a `NEXT_PUBLIC_` prefix
+   or commit either value.
+6. Deploy and submit one test request through the live form. Confirm it
+   appears in Netlify Forms and in Telegram. The event function does not run
+   under `pnpm dev`.
 
 ## Live deployment
 
@@ -138,6 +180,7 @@ Form submission can only be verified on Netlify.
 
 ```text
 public/__forms.html              Hidden form Netlify scans at build time
+netlify/functions/submission-created.ts  Telegram notification for verified ride requests
 src/app/globals.css              HeroUI imports and the whole theme
 src/app/layout.tsx               Fonts, metadata, LocalBusiness JSON-LD
 src/app/page.tsx                 Section order
