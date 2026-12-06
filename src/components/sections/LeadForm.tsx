@@ -167,10 +167,10 @@ function TimeChoices({
                 if (key !== undefined) changeHour(Number(key));
               }
             }}
-            className="h-48 overflow-y-auto rounded-medium bg-content2/40 p-1 outline-none [scrollbar-width:none]"
+            className="h-52 space-y-1 overflow-y-auto rounded-medium bg-content2/40 p-2 outline-none [scrollbar-width:none]"
           >
             {hours.map((item) => (
-              <ListBox.Item id={String(item)} key={item} textValue={`${pad(item % 12 || 12)} ${item < 12 ? "AM" : "PM"}`} className="justify-center rounded-medium text-sm data-[selected=true]:bg-primary/15 data-[selected=true]:font-semibold data-[selected=true]:text-primary">
+              <ListBox.Item id={String(item)} key={item} textValue={`${pad(item % 12 || 12)} ${item < 12 ? "AM" : "PM"}`} className="flex min-h-8 items-center rounded-medium px-2 py-1.5 text-sm data-[selected=true]:bg-primary/15 data-[selected=true]:font-semibold data-[selected=true]:text-primary">
                 {pad(item % 12 || 12)} {item < 12 ? "AM" : "PM"}
               </ListBox.Item>
             ))}
@@ -190,10 +190,10 @@ function TimeChoices({
                 if (key !== undefined) onChange(String(key));
               }
             }}
-            className="h-48 overflow-y-auto rounded-medium bg-content2/40 p-1 outline-none [scrollbar-width:none]"
+            className="h-52 space-y-1 overflow-y-auto rounded-medium bg-content2/40 p-2 outline-none [scrollbar-width:none]"
           >
             {minutes.map((time) => (
-              <ListBox.Item id={time} key={time} textValue={time.slice(3)} className="justify-center rounded-medium text-sm data-[selected=true]:bg-primary/15 data-[selected=true]:font-semibold data-[selected=true]:text-primary">
+              <ListBox.Item id={time} key={time} textValue={time.slice(3)} className="flex min-h-8 items-center rounded-medium px-2 py-1.5 text-sm data-[selected=true]:bg-primary/15 data-[selected=true]:font-semibold data-[selected=true]:text-primary">
                 {time.slice(3)}
               </ListBox.Item>
             ))}
