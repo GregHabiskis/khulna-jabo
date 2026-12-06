@@ -1,5 +1,6 @@
 import { Link } from "@heroui/react";
 import { MapPin, MessageCircle, Motorbike, Phone } from "lucide-react";
+import RoadTexture from "@/components/RoadTexture";
 import { site as defaultSite, type Site } from "@/config/site";
 import defaultCopy from "../../../content/site/footer.json";
 
@@ -9,7 +10,6 @@ export default function Footer({
 }: { copy?: typeof defaultCopy; site?: Site } = {}) {
   const footerLinks = [
     { label: site.labels.howItWorks, href: "#how-it-works" },
-    { label: site.labels.whyUs, href: "#why-us" },
     { label: site.labels.fares, href: "#fares" },
     { label: site.labels.coverage, href: "#coverage" },
     { label: site.labels.safety, href: "#safety" },
@@ -18,38 +18,39 @@ export default function Footer({
   ];
 
   return (
-    <footer className="border-t border-border/80 bg-surface">
-      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_1fr]">
+    <footer className="site-footer luxe-dark relative isolate bg-footer-ink text-dark-ink">
+      <RoadTexture crop="footer" />
+      <div className="section-shell relative">
+        <div className="grid gap-10 md:grid-cols-[1.3fr_0.7fr_1fr]">
           <div>
             <a
               href="#main"
-              className="inline-flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="inline-flex min-h-11 items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-footer-ink"
             >
-              <span className="flex size-9 items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-[var(--raised-shadow)]">
+              <span className="flex size-9 items-center justify-center rounded-medium bg-primary text-primary-foreground ">
                 <Motorbike className="size-5" aria-hidden="true" />
               </span>
               <span className="text-[15px] font-semibold tracking-tight">
                 {site.name}
               </span>
             </a>
-            <p className="mt-4 max-w-xs text-sm leading-6 text-muted">
+            <p className="luxe-body mt-4 max-w-xs text-dark-muted">
               {copy.descriptionTemplate.replaceAll("{tagline}", () => site.tagline)}
             </p>
-            <p className="mt-4 flex items-center gap-2 text-sm text-muted">
+            <p className="mt-4 flex items-center gap-2 text-base text-dark-muted">
               <MapPin className="size-4" aria-hidden="true" />
               {site.location.label}
             </p>
           </div>
 
           <nav aria-label={copy.navigationLabel}>
-            <h2 className="text-sm font-semibold">{copy.exploreHeading}</h2>
-            <ul className="mt-4 grid gap-2.5">
+            <h2 className="text-base font-semibold">{copy.exploreHeading}</h2>
+            <ul className="mt-3 grid">
               {footerLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className="rounded-sm text-sm text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                    className="inline-flex min-h-11 min-w-11 items-center rounded-sm text-base text-dark-muted hover:text-dark-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-footer-ink"
                   >
                     {link.label}
                   </a>
@@ -59,12 +60,12 @@ export default function Footer({
           </nav>
 
           <div>
-            <h2 className="text-sm font-semibold">{copy.contactHeading}</h2>
-            <ul className="mt-4 grid gap-3">
+            <h2 className="text-base font-semibold">{copy.contactHeading}</h2>
+            <ul className="mt-3 grid">
               <li>
                 <Link
                   href={site.phone.call}
-                  className="inline-flex items-center gap-2 text-sm text-muted no-underline hover:text-foreground hover:no-underline"
+                  className="inline-flex min-h-11 items-center gap-2 text-base text-dark-muted no-underline hover:text-dark-ink hover:no-underline"
                 >
                   <Phone className="size-4" aria-hidden="true" />
                   {site.phone.display}
@@ -75,7 +76,7 @@ export default function Footer({
                   href={site.phone.whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm text-muted no-underline hover:text-foreground hover:no-underline"
+                  className="inline-flex min-h-11 items-center gap-2 text-base text-dark-muted no-underline hover:text-dark-ink hover:no-underline"
                 >
                   <MessageCircle className="size-4" aria-hidden="true" />
                   {site.labels.whatsapp}
@@ -83,18 +84,14 @@ export default function Footer({
               </li>
             </ul>
 
-            <h2 className="mt-6 text-sm font-semibold">{copy.areasHeading}</h2>
-            <p className="mt-3 text-sm leading-6 text-muted">
-              {site.serviceAreas.join(" · ")}
-            </p>
+
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-border/70 pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 border-t border-dark-line pt-6 text-[15px] text-dark-muted">
           <p>
             {copy.copyrightTemplate.replaceAll("{siteName}", () => site.name)}
           </p>
-          <p>{copy.locationDescription}</p>
         </div>
       </div>
     </footer>

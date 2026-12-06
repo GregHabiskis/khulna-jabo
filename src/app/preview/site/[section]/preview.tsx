@@ -8,7 +8,6 @@ import { previewValues, type previewQuery } from "@/lib/tina-preview";
 
 const anchors: Partial<Record<Section, string>> = {
   howItWorks: "how-it-works",
-  whyUs: "why-us",
   fares: "fares",
   coverage: "coverage",
   safety: "safety",

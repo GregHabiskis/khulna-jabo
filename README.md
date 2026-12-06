@@ -86,14 +86,12 @@ advertising them as live rates.
 
 ### Colours and shape
 
-The visual system is defined once in `src/app/globals.css` using HeroUI theme
-variables.
-
-- `--brand-accent` recolours the whole page (buttons, links, chips, focus ring,
-  selection, icons).
-- `--radius` controls the corner scale. Cards intentionally use a larger
-  multiple of it.
-- Border, surface, field, and shadow tokens sit in the same `:root` block.
+The visual system is defined in `src/app/globals.css`. The semantic palette
+maps to the existing HeroUI v3 tokens. Use `bg-content1` through `bg-content4`
+for surfaces, `border-divider` for separators, and `outline-focus` for focus
+indicators. Use 12px `rounded-medium` controls, 14px `rounded-large` panels,
+and fully rounded chips. The project-local OpenCode skills in
+`.opencode/skills/` cover audit, implementation, and verification separately.
 
 There is no dark mode and no theme toggle, by design.
 

@@ -53,7 +53,7 @@ export const siteTemplates: Template[] = [
     name: "settings", label: "Settings and SEO",
     fields: [
       ...texts("name", "tagline", "pageTitle", "skipLink"),
-      group("labels", texts("book", "call", "whatsapp", "howItWorks", "whyUs", "fares", "coverage", "safety", "faq"), "Shared links and buttons"),
+      group("labels", texts("book", "call", "whatsapp", "howItWorks", "fares", "coverage", "safety", "faq"), "Shared links and buttons"),
       paragraph("description"),
       group("phone", [text("display", "Display number"), text("tel", "International number (e.g. +8801911678797)")]),
       group("location", texts("city", "country", "label", "region")),
@@ -76,8 +76,8 @@ export const siteTemplates: Template[] = [
     fields: [
       ...texts("headingBefore", "headingEmphasis"),
       paragraph("description"),
-      ...texts("areasCoveredLabel", "minimumFareLabel", "cashLabel", "dropOffLabel",
-        "ridersLabel", "helmetLabel", "areaCountSuffix", "pickupLabel", "dropLabel", "exampleLabel", "exampleTripLabel", "tripSeparator",
+      ...texts("areasCoveredLabel", "minimumFareLabel", "cashLabel", "dropOffLabel", "helmetValue", "helmetRideLabel", "callLabel", "fareLabel",
+        "ridersLabel", "helmetLabel", "areaCountSuffix", "pickupLabel", "dropLabel", "examplePickup", "exampleDrop", "exampleLabel", "exampleTripLabel", "tripSeparator",
         "baseFareLabel", "perKmPrefix", "perKmSuffix"),
     ],
   },
@@ -86,16 +86,6 @@ export const siteTemplates: Template[] = [
     fields: [
       text("heading"), paragraph("description"), paragraph("caption"),
       repeat("steps", [...texts("number", "title"), paragraph("body")], "title"),
-    ],
-  },
-  {
-    name: "whyUs", label: "Why us",
-    fields: [
-      text("heading"), paragraph("description"),
-      repeat("features", [
-        choice("icon", ["zap", "wallet", "shieldCheck", "hardHat", "banknote", "phone"]),
-        text("title"), paragraph("body"),
-      ], "title"),
     ],
   },
   {

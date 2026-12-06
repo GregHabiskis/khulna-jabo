@@ -6,13 +6,13 @@
   "currency": "৳",
   "note": "Sample launch fares. Your rider confirms the exact fare before pickup.",
   "heading": "A fare you can work out.",
-  "description": "No surge meter and no mystery total. Three numbers cover every trip, and the rider confirms the fare before you set off.",
+  "description": "The rider confirms the exact fare before pickup.",
   "tableLabel": "Motorbike taxi fares in Khulna, in Bangladeshi taka",
   "chargeHeading": "Charge",
   "fareHeadingBefore": "Fare (",
   "fareHeadingAfter": ")",
-  "meaningHeading": "What it means",
-  "caption": "All fares are in BDT and paid in cash at drop-off.",
+  "meaningHeading": "Example: 5 km ride",
+  "caption": "Sample launch fares, paid in cash at drop-off.",
   "rows": [
     {
       "fareKey": "base",

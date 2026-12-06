@@ -1,62 +1,34 @@
-import { Card } from "@heroui/react";
-import { HardHat, Share2, ShieldCheck } from "lucide-react";
-
+import { HardHat, Share2, ShieldCheck, Zap } from "lucide-react";
+import Image from "next/image";
+import RoadTexture from "@/components/RoadTexture";
+import { images } from "@/config/images";
 import defaultCopy from "../../../content/site/safety.json";
 
-const icons = new Map([
-  ["shieldCheck", ShieldCheck],
-  ["hardHat", HardHat],
-  ["share", Share2],
-]);
+const icons = new Map([["shieldCheck", ShieldCheck], ["hardHat", HardHat], ["share", Share2]]);
 
-export default function Safety({
-  copy = defaultCopy,
-}: { copy?: typeof defaultCopy } = {}) {
+export default function Safety({ copy = defaultCopy }: { copy?: typeof defaultCopy } = {}) {
+  const image = images.safety;
   return (
-    <section
-      id="safety"
-      aria-labelledby="safety-title"
-      className="border-t border-border/70 bg-surface-secondary/40"
-    >
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-        <div className="max-w-2xl">
-          <h2
-            id="safety-title"
-            className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"
-          >
-            {copy.heading}
-          </h2>
-          <p className="mt-3 text-base leading-7 text-muted">
-            {copy.description}
-          </p>
+    <section id="safety" aria-labelledby="safety-title" className="relative isolate overflow-hidden bg-ink text-dark-ink">
+      <RoadTexture crop="safety" />
+      <div className="section-shell relative z-10">
+        <div className="flex flex-col gap-5 md:flex-row md:items-baseline md:justify-between md:gap-10">
+          <h2 id="safety-title" className="luxe-heading">{copy.heading}</h2>
+          <p className="luxe-body max-w-sm text-dark-muted">{copy.description}</p>
         </div>
-
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {copy.pillars.map((pillar) => {
-            const Icon = icons.get(pillar.icon) ?? ShieldCheck;
-
-            return (
-              <Card
-                key={pillar.title}
-                className="h-full rounded-3xl border-border/80 bg-surface p-6 shadow-surface sm:p-7"
-              >
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-accent-soft-foreground">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-5 text-lg font-semibold tracking-tight">
-                  {pillar.title}
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-muted">
-                  {pillar.body}
-                </p>
-              </Card>
-            );
+        {image && <div className="relative mt-10 overflow-hidden rounded-[24px]">
+          <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes="(max-width: 1200px) 100vw, 1136px" loading="lazy" className="h-auto max-h-[440px] w-full object-cover" />
+        </div>}
+        <ul className="mt-10 grid gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+          {copy.pillars.map((pillar, index) => {
+            const Icon = index === 3 && pillar.icon === "shieldCheck" ? Zap : icons.get(pillar.icon) ?? ShieldCheck;
+            return <li key={pillar.title} className="border-t border-white/[.14] pt-6">
+              <Icon className="size-6 text-champagne" aria-hidden="true" />
+              <h3 className="mt-5 text-lg font-semibold">{pillar.title}</h3>
+              <p className="luxe-body mt-3 text-dark-muted">{pillar.body}</p>
+            </li>;
           })}
-        </div>
-
-        <p className="mt-6 text-sm leading-6 text-muted">
-          {copy.caption}
-        </p>
+        </ul>
       </div>
     </section>
   );

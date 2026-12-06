@@ -1,23 +1,28 @@
 {
   "_template": "safety",
-  "heading": "Your safety is the whole point.",
-  "description": "A motorbike ride should feel simple and secure. These are the basics we hold every rider to.",
-  "caption": "Wearing a helmet is required for every passenger on every trip.",
+  "heading": "Safe by default.",
+  "description": "A helmet is required for every passenger on every trip.",
+  "caption": "Passengers must wear a helmet on every ride.",
   "pillars": [
     {
       "icon": "shieldCheck",
       "title": "Verified riders",
-      "body": "Every rider is ID-checked and licence-verified before their first trip with us."
+      "body": "ID-checked and licence-verified before their first trip."
     },
     {
       "icon": "hardHat",
-      "title": "A helmet for you",
-      "body": "Ask for the spare helmet when you book. It comes with the ride at no extra cost."
+      "title": "A helmet on every ride",
+      "body": "A passenger helmet comes free with every ride."
     },
     {
       "icon": "share",
       "title": "Share your trip",
-      "body": "Send your pickup, destination and rider details to someone you trust before you set off."
+      "body": "Share your pickup, destination and rider details with someone you trust."
+    },
+    {
+      "icon": "shieldCheck",
+      "title": "Fast local pickup",
+      "body": "Riders are already around Khulna, so there is less waiting."
     }
   ]
 }

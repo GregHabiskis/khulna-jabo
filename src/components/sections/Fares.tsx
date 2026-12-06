@@ -1,105 +1,30 @@
-import { Card, Link, Table } from "@heroui/react";
-import { ArrowRight, Info } from "lucide-react";
 import { site as defaultSite, type Site } from "@/config/site";
-
 import defaultCopy from "../../../content/site/fares.json";
+import styles from "./Fares.module.css";
 
-export default function Fares({
-  copy = defaultCopy,
-  site = defaultSite,
-}: { copy?: typeof defaultCopy; site?: Site } = {}) {
-  const amounts = new Map([
-    ["base", site.fares.base ?? defaultSite.fares.base],
-    ["perKm", site.fares.perKm ?? defaultSite.fares.perKm],
-    ["minimum", site.fares.minimum ?? defaultSite.fares.minimum],
-  ]);
-
+export default function Fares({ copy = defaultCopy, site = defaultSite }: { copy?: typeof defaultCopy; site?: Site } = {}) {
+  const amounts = new Map([["base", site.fares.base ?? defaultSite.fares.base], ["perKm", site.fares.perKm ?? defaultSite.fares.perKm], ["minimum", site.fares.minimum ?? defaultSite.fares.minimum]]);
+  const example = Math.max(amounts.get("minimum")!, amounts.get("base")! + 5 * amounts.get("perKm")!);
   return (
-    <section
-      id="fares"
-      aria-labelledby="fares-title"
-      className="border-t border-border/70"
-    >
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-        <div className="lg:pt-2">
-          <h2
-            id="fares-title"
-            className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"
-          >
-            {copy.heading}
-          </h2>
-          <p className="mt-3 text-base leading-7 text-muted">
-            {copy.description}
-          </p>
-
-          <div className="mt-6 flex gap-3 rounded-2xl border border-border/80 bg-accent-soft p-4">
-            <Info
-              className="mt-0.5 size-4 shrink-0 text-accent-soft-foreground"
-              aria-hidden="true"
-            />
-            <p className="text-sm leading-6 text-accent-soft-foreground">
-              {site.fares.note}
-            </p>
-          </div>
-
-          <Link
-            href="#book"
-            className="mt-6 inline-flex items-center gap-2 text-sm font-medium no-underline hover:no-underline"
-          >
-            {site.labels.book}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+    <section id="fares" aria-labelledby="fares-title" className="bg-lilac text-light-ink">
+      <div className="section-shell grid gap-12 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <h2 id="fares-title" className="luxe-heading">{copy.heading}</h2>
+          <p className="luxe-body mt-5 max-w-sm text-light-muted">{copy.description}</p>
+          <a href="#book" className="mt-6 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{site.labels.book}</a>
         </div>
-
-        <Card className="gap-0 overflow-hidden rounded-3xl border-border/80 bg-surface p-2 shadow-surface sm:p-2.5">
-          <Table>
-            <Table.ScrollContainer>
-              <Table.Content
-                aria-label={copy.tableLabel}
-                className="sm:min-w-[520px]"
-              >
-                <Table.Header>
-                  <Table.Column isRowHeader>{copy.chargeHeading}</Table.Column>
-                  <Table.Column>
-                    {copy.fareHeadingBefore}{site.fares.currency}{copy.fareHeadingAfter}
-                  </Table.Column>
-                  <Table.Column className="hidden sm:table-cell">
-                    {copy.meaningHeading}
-                  </Table.Column>
-                </Table.Header>
-                <Table.Body>
-                  {copy.rows.map((row) => (
-                    <Table.Row key={row.label}>
-                      <Table.Cell>
-                        <span className="block font-medium text-foreground">
-                          {row.label}
-                        </span>
-                        <span className="mt-1 block text-xs leading-5 text-muted sm:hidden">
-                          {row.note}
-                        </span>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <span className="text-lg font-semibold tabular-nums text-foreground">
-                          {site.fares.currency}
-                          {amounts.get(row.fareKey)}
-                        </span>
-                      </Table.Cell>
-                      <Table.Cell className="hidden text-sm text-muted sm:table-cell">
-                        {row.note}
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Content>
-            </Table.ScrollContainer>
-
-            <Table.Footer className="px-3 pb-1 pt-3">
-              <p className="text-xs leading-5 text-muted">
-                {copy.caption}
-              </p>
-            </Table.Footer>
-          </Table>
-        </Card>
+        <div className="w-full max-w-[520px] lg:justify-self-end">
+          <div className={styles.ticketShadow}>
+            <div className={`${styles.ticket} bg-paper`}>
+              <dl className="px-5 pt-2 sm:px-8">
+                {copy.rows.map((row) => <div key={row.fareKey} className="flex items-baseline justify-between gap-4 border-b border-chip-line py-5 last:border-b-0"><dt className="text-[17px] text-light-ink">{row.label}</dt><dd className="text-[32px] font-semibold leading-none tabular-nums sm:text-[40px]">{site.fares.currency}{amounts.get(row.fareKey)}</dd></div>)}
+              </dl>
+              <div className={`${styles.divider} mx-5 sm:mx-8`} />
+              <div className="h-[112px] px-5 py-4 sm:px-8"><div className="flex h-full items-center justify-between gap-4 rounded-2xl bg-primary/[.08] px-5"><span className="text-[17px] text-primary">{copy.meaningHeading}</span><span className="text-[32px] font-semibold tabular-nums text-primary sm:text-[40px]">{site.fares.currency}{example}</span></div></div>
+            </div>
+          </div>
+          <p className="mt-4 text-[15px] text-light-muted">{copy.caption}</p>
+        </div>
       </div>
     </section>
   );

@@ -1,23 +1,23 @@
 {
   "_template": "howItWorks",
   "heading": "Three steps, then you're moving.",
-  "description": "No app download. No account. Just a form or a phone call.",
-  "caption": "Most bookings take under a minute.",
+  "description": "Use the form, call or message us on WhatsApp. No account needed.",
+  "caption": "A request isn't confirmed until a rider calls.",
   "steps": [
     {
       "number": "01",
       "title": "Tell us the trip",
-      "body": "Add your name, phone number, pickup, destination and date. It takes less than a minute — no account needed."
+      "body": "Name, phone, pickup, destination and date."
     },
     {
       "number": "02",
       "title": "A rider confirms",
-      "body": "A verified rider nearby calls you to confirm the pickup point and the time they will arrive."
+      "body": "A verified rider calls to confirm pickup and arrival time."
     },
     {
       "number": "03",
       "title": "Ride and pay cash",
-      "body": "Wear the helmet, hop on, and pay the fare in cash when you reach your destination."
+      "body": "Wear the helmet and pay at drop-off."
     }
   ]
 }

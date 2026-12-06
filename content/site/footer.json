@@ -1,6 +1,6 @@
 {
   "_template": "footer",
-  "descriptionTemplate": "{tagline} Verified riders, a helmet on every ride, and cash at drop-off.",
+  "descriptionTemplate": "{tagline}",
   "navigationLabel": "Footer navigation",
   "exploreHeading": "Explore",
   "contactHeading": "Contact",

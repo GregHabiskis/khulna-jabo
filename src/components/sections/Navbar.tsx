@@ -43,20 +43,20 @@ export default function Navbar({
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-xl">
-      <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 sm:h-[4.5rem] sm:px-8">
+    <header className="site-header luxe-dark sticky top-0 z-50 text-dark-ink">
+      <div className="relative mx-auto flex h-[63px] max-w-[1200px] items-center gap-2 px-5 md:px-8">
         <a
           href="#main"
-          className="flex shrink-0 items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="flex min-h-11 shrink-0 items-center gap-2 rounded-full"
         >
-          <span className="flex size-9 items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-[var(--raised-shadow)]">
+          <span className="hidden size-9 items-center justify-center rounded-medium bg-primary text-primary-foreground min-[360px]:flex">
             <Motorbike className="size-5" aria-hidden="true" />
           </span>
           <span className="flex flex-col">
             <span className="text-[15px] font-semibold leading-none tracking-tight">
               {site.name}
             </span>
-            <span className="mt-1 hidden text-[11px] font-medium leading-none text-muted sm:block">
+            <span className="mt-1 hidden text-[15px] font-normal leading-tight text-dark-muted sm:block lg:hidden xl:block">
               {site.tagline}
             </span>
           </span>
@@ -70,7 +70,7 @@ export default function Navbar({
             <a
               key={link.href}
               href={link.href}
-              className="rounded-full px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-default hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex min-h-11 items-center rounded-full px-3 text-base font-medium text-dark-muted hover:bg-plum hover:text-dark-ink"
             >
               {link.label}
             </a>
@@ -80,16 +80,17 @@ export default function Navbar({
         <div className="ml-auto flex items-center gap-2">
           <Link
             href={site.phone.call}
-            className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted no-underline hover:bg-default hover:text-foreground hover:no-underline md:inline-flex"
+            className="inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full text-base font-medium text-dark-ink no-underline hover:bg-plum hover:no-underline lg:w-auto lg:px-3"
+            aria-label={`Call ${site.name}`}
           >
             <Phone className="size-4" aria-hidden="true" />
             <span className="hidden xl:inline">{site.phone.display}</span>
-            <span className="xl:hidden">{site.labels.call}</span>
+            <span className="hidden lg:inline xl:hidden">{site.labels.call}</span>
           </Link>
 
           <a
             href="#book"
-            className={buttonVariants({ size: "sm", className: "font-medium" })}
+            className={buttonVariants({ size: "sm", className: "min-h-11 whitespace-nowrap px-1.5 text-base font-medium sm:px-3" })}
           >
             {site.labels.book}
           </a>
@@ -98,8 +99,8 @@ export default function Navbar({
             ref={menuButtonRef}
             isIconOnly
             size="sm"
-            variant="secondary"
-            className="lg:hidden"
+            variant="outline"
+            className="min-h-11 min-w-11 lg:hidden"
             aria-label={open ? copy.closeMenuLabel : copy.openMenuLabel}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -114,10 +115,10 @@ export default function Navbar({
         </div>
       </div>
 
-      {open ? (
         <div
           id="mobile-menu"
-          className="border-t border-border/80 bg-background px-5 pb-5 pt-3 lg:hidden"
+          hidden={!open}
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-dark-line bg-ink px-5 pb-5 pt-3 lg:hidden"
         >
           <nav aria-label={copy.mobileNavigationLabel} className="grid gap-1">
             {navLinks.map((link) => (
@@ -125,33 +126,32 @@ export default function Navbar({
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-3 text-center text-base font-medium text-foreground transition-colors hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="rounded-xl px-3 py-3 text-center text-base font-medium text-dark-ink hover:bg-plum"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          <div className="mt-4 grid gap-1 border-t border-border/70 pt-4">
+          <div className="mt-4 grid gap-1 border-t border-dark-line pt-4">
             <Link
               href={site.phone.call}
-              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground no-underline hover:bg-default hover:no-underline"
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium text-dark-ink no-underline hover:bg-plum hover:no-underline"
             >
-              <Phone className="size-4 text-muted" aria-hidden="true" />
+              <Phone className="size-4 text-dark-muted" aria-hidden="true" />
               {site.phone.display}
             </Link>
             <Link
               href={site.phone.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground no-underline hover:bg-default hover:no-underline"
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium text-dark-ink no-underline hover:bg-plum hover:no-underline"
             >
-              <MessageCircle className="size-4 text-muted" aria-hidden="true" />
+              <MessageCircle className="size-4 text-dark-muted" aria-hidden="true" />
               {site.labels.whatsapp}
             </Link>
           </div>
         </div>
-      ) : null}
     </header>
   );
 }

@@ -1,19 +1,22 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, Suspense, startTransition, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Button,
+  Calendar,
   Card,
+  DateField,
+  DatePicker,
   FieldError,
   Input,
   Label,
   Link,
   TextField,
 } from "@heroui/react";
+import { I18nProvider } from "@heroui/react/rac";
+import { parseDate } from "@internationalized/date";
 import {
   AlertCircle,
-  ArrowRight,
-  CalendarDays,
   CheckCircle2,
   LoaderCircle,
   MessageCircle,
@@ -21,6 +24,7 @@ import {
 } from "lucide-react";
 import { site as defaultSite, type Site } from "@/config/site";
 import { formatRideTime, isRideTime, rideDaypart } from "@/lib/ride-time";
+import RoadTexture from "@/components/RoadTexture";
 import defaultCopy from "../../../content/site/leadForm.json";
 
 type Field = "name" | "phone" | "pickup" | "destination" | "date" | "time";
@@ -61,10 +65,33 @@ function localToday() {
   return local.toISOString().slice(0, 10);
 }
 
+function DateFieldFallback({ label }: { label: string }) {
+  return (
+    <div className="date-picker w-full" data-required="true">
+      <span className="label" data-slot="label">
+        {label}
+      </span>
+      <div
+        className="date-input-group date-input-group--full-width date-input-group--primary h-[52px] rounded-medium"
+        data-slot="date-input-group"
+      >
+        <div
+          className="date-input-group__input px-3 text-muted"
+          data-slot="date-input-group-input"
+        >
+          dd/mm/yyyy
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function formatFieldDate(value: string) {
-  const [year, month, day] = value.split("-");
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${day} ${months[Number(month) - 1]}, ${year}`;
+  const date = new Date(`${value}T12:00:00`);
+  return `${date.toLocaleDateString("en-GB", { weekday: "long" })}, ${date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+  })}`;
 }
 
 function validate(values: FormValues, copy: typeof defaultCopy, site: Site): FormErrors {
@@ -82,7 +109,7 @@ function validate(values: FormValues, copy: typeof defaultCopy, site: Site): For
 
   if (!phone) {
     errors.phone = copy.fields.phone.requiredMessage;
-  } else if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(phone)) {
+  } else if (!/^(?:\+88)?01\d{9}$/.test(phone)) {
     errors.phone = copy.fields.phone.invalidMessage;
   }
 
@@ -126,7 +153,9 @@ export default function LeadForm({
   const [submitted, setSubmitted] = useState<FormValues | null>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
-  const dateRef = useRef<HTMLInputElement>(null);
+  const submittingRef = useRef(false);
+  const startedAtRef = useRef(0);
+  const [today, setToday] = useState<string | null>(null);
   const hasValidTime = isRideTime(values.time, site.serviceHours);
   const invalidSelectedTime = values.time !== "" && !hasValidTime;
   const errors = validatedFields.length || invalidSelectedTime ? validate(values, copy, site) : {};
@@ -136,7 +165,8 @@ export default function LeadForm({
       : undefined;
 
   useEffect(() => {
-    if (dateRef.current) dateRef.current.min = localToday();
+    startedAtRef.current = Date.now();
+    startTransition(() => setToday(localToday()));
   }, []);
 
   useEffect(() => {
@@ -152,7 +182,10 @@ export default function LeadForm({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status === "submitting") return;
+    if (submittingRef.current) return;
+    const formData = new FormData(event.currentTarget);
+    formData.set("form-started-at", String(startedAtRef.current));
+    formData.set("form-submitted-at", String(Date.now()));
 
     const nextErrors = validate(values, copy, site);
     setValidatedFields(Object.keys(emptyValues) as Field[]);
@@ -160,7 +193,12 @@ export default function LeadForm({
     const firstError = (Object.keys(nextErrors) as Field[])[0];
     if (firstError) {
       setStatus("idle");
-      document.getElementById(`ride-${firstError}`)?.focus();
+      const target = document.getElementById(`ride-${firstError}`);
+      if (firstError === "date") {
+        target?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
+      } else {
+        target?.focus();
+      }
 
       return;
     }
@@ -171,6 +209,7 @@ export default function LeadForm({
       return;
     }
 
+    submittingRef.current = true;
     setStatus("submitting");
 
     const body = new URLSearchParams({
@@ -181,7 +220,9 @@ export default function LeadForm({
       destination: values.destination.trim(),
       date: values.date,
       time: formatRideTime(values.time),
-      "bot-field": "",
+      "bot-field": String(formData.get("bot-field") ?? ""),
+      "form-started-at": String(formData.get("form-started-at")),
+      "form-submitted-at": String(formData.get("form-submitted-at")),
     });
 
     try {
@@ -197,94 +238,54 @@ export default function LeadForm({
       setStatus("success");
     } catch {
       setStatus("error");
+    } finally {
+      submittingRef.current = false;
     }
   }
 
   function resetForm() {
+    startedAtRef.current = Date.now();
     setValues(emptyValues);
     setValidatedFields([]);
     setSubmitted(null);
     setStatus("idle");
   }
 
-  const whatsappHref = submitted
-    ? site.phone.whatsapp +
-      "?text=" +
-      encodeURIComponent(
-        formatText(copy.whatsappTemplate, {
-          siteName: site.name,
-          name: submitted.name.trim(),
-          phone: submitted.phone,
-          pickup: submitted.pickup.trim(),
-          destination: submitted.destination.trim(),
-          date: submitted.date,
-          time: formatRideTime(submitted.time),
-        }),
-      )
-    : site.phone.whatsapp;
   const daypart = rideDaypart(values.time, site.serviceHours) as keyof typeof copy.dayparts | null;
 
   return (
     <section
       id="book"
       aria-labelledby="book-title"
-      className="scroll-mt-24 border-t border-border/70 bg-surface-secondary/40"
+      className="luxe-dark relative isolate bg-ink text-dark-ink"
     >
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
-        <div className="lg:pt-2">
+      <RoadTexture crop="booking" />
+      <div className="section-shell relative grid gap-10 pb-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+        <div className="lg:col-span-5">
           <h2
             id="book-title"
-            className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl"
+            className="luxe-heading"
           >
             {copy.heading}
           </h2>
-          <p className="mt-3 max-w-md text-base leading-7 text-muted">
+          <p className="luxe-body mt-4 max-w-md text-dark-muted">
             {copy.description}
           </p>
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-5 text-base text-dark-muted">
             {formatText(copy.serviceHoursTemplate, { serviceHours: site.serviceHours.label })}
           </p>
 
-          <div className="mt-7 grid gap-3">
-            <Link
-              href={site.phone.call}
-              className="flex items-center gap-3 rounded-2xl border border-border/80 bg-surface p-4 no-underline shadow-surface transition-colors hover:border-accent/30 hover:no-underline"
-            >
-              <span className="flex size-10 items-center justify-center rounded-2xl bg-accent-soft text-accent-soft-foreground">
-                <Phone className="size-4" aria-hidden="true" />
-              </span>
-              <span>
-                <span className="block text-xs text-muted">{site.labels.call}</span>
-                <span className="mt-0.5 block text-sm font-medium text-foreground">
-                  {site.phone.display}
-                </span>
-              </span>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href={site.phone.call} className="inline-flex h-[52px] items-center gap-2 rounded-medium border border-dark-muted px-5 text-sm font-medium text-dark-ink no-underline hover:bg-plum hover:no-underline">
+              <Phone className="size-4" aria-hidden="true" /> {site.labels.call}
             </Link>
-
-            <Link
-              href={site.phone.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 rounded-2xl border border-border/80 bg-surface p-4 no-underline shadow-surface transition-colors hover:border-accent/30 hover:no-underline"
-            >
-              <span className="flex size-10 items-center justify-center rounded-2xl bg-accent-soft text-accent-soft-foreground">
-                <MessageCircle className="size-4" aria-hidden="true" />
-              </span>
-              <span>
-                <span className="block text-xs text-muted">{copy.messageLabel}</span>
-                <span className="mt-0.5 block text-sm font-medium text-foreground">
-                  {site.labels.whatsapp}
-                </span>
-              </span>
+            <Link href={site.phone.whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex h-[52px] items-center gap-2 rounded-medium border border-dark-muted px-5 text-sm font-medium text-dark-ink no-underline hover:bg-plum hover:no-underline">
+              <MessageCircle className="size-4" aria-hidden="true" /> {site.labels.whatsapp}
             </Link>
           </div>
-
-          <p className="mt-5 text-xs leading-5 text-muted">
-            {formatText(copy.paymentTemplate, { faresNote: site.fares.note })}
-          </p>
         </div>
 
-        <Card className="gap-0 rounded-3xl border-border/80 bg-surface p-6 shadow-overlay sm:p-8">
+        <Card className="luxe-form min-w-0 gap-0 rounded-luxe border-0 bg-paper p-6 text-light-ink shadow-violet md:p-8 lg:col-span-7">
           {status === "success" && submitted ? (
             <div
               ref={successRef}
@@ -292,60 +293,38 @@ export default function LeadForm({
               role="status"
               className="outline-none"
             >
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-accent-soft text-accent-soft-foreground">
+              <span className="flex size-12 items-center justify-center rounded-medium bg-content2 text-primary">
                 <CheckCircle2 className="size-6" aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-xl font-semibold tracking-tight">
                 {copy.successHeading}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-muted">
-                {renderText(copy.successTemplate, {
-                  name: submitted.name.trim(),
-                  pickup: <span className="font-medium text-foreground">{submitted.pickup.trim()}</span>,
-                  destination: <span className="font-medium text-foreground">{submitted.destination.trim()}</span>,
-                  schedule: (
-                    <span className="font-medium text-foreground">
-                      {formatText(copy.scheduleTemplate, {
-                        date: submitted.date,
-                        time: formatRideTime(submitted.time),
-                      })}
-                    </span>
-                  ),
-                  phone: submitted.phone,
+              <p className="mt-2 text-[15px] leading-6 text-light-muted">
+                {formatText(copy.successTemplate, { phone: submitted.phone })}
+              </p>
+              <p className="mt-3 text-[15px] text-light-muted">
+                {formatText(copy.scheduleTemplate, {
+                  date: formatFieldDate(submitted.date),
+                  time: formatRideTime(submitted.time),
                 })}
               </p>
-
-              <div className="mt-5 rounded-2xl border border-border/80 bg-surface-secondary/60 p-4">
-                <p className="text-xs font-medium text-muted">{copy.nextStepHeading}</p>
-                <p className="mt-1 text-sm leading-6">
-                  {copy.nextStepDescription}
-                </p>
-                <Link
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-2 text-sm font-medium no-underline hover:no-underline"
-                >
-                  <MessageCircle className="size-4" aria-hidden="true" />
-                  {copy.sendWhatsappLabel}
-                </Link>
-              </div>
-
-              <Button
-                variant="secondary"
-                className="mt-5 w-full font-medium"
-                onPress={resetForm}
-              >
+              <Button variant="ghost" className="mt-5 min-h-11 px-0 font-medium text-primary" onPress={resetForm}>
                 {copy.resetLabel}
               </Button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate>
-              <div className="flex items-center justify-between gap-3">
+              <div hidden aria-hidden="true">
+                <label htmlFor="bot-field">Leave this field empty</label>
+                <input id="bot-field" name="bot-field" tabIndex={-1} autoComplete="off" />
+              </div>
+              <input type="hidden" name="form-started-at" value="" readOnly />
+              <input type="hidden" name="form-submitted-at" value="" readOnly />
+              <div>
                 <h3 className="text-lg font-semibold tracking-tight">
                   {copy.formHeading}
                 </h3>
-                <span className="text-xs text-muted">{copy.requiredNotice}</span>
+                <p className="mt-1 text-[15px] text-light-muted">{copy.requiredNotice}</p>
               </div>
 
               {status === "error" ? (
@@ -353,22 +332,22 @@ export default function LeadForm({
                   ref={errorRef}
                   tabIndex={-1}
                   role="alert"
-                  className="mt-5 flex gap-3 rounded-2xl border border-danger/25 bg-danger-soft p-4 outline-none"
+                  className="mt-5 flex gap-3 rounded-medium border border-danger/25 bg-danger-soft p-4 outline-none"
                 >
                   <AlertCircle
                     className="mt-0.5 size-4 shrink-0 text-danger"
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="text-sm font-medium text-danger-soft-foreground">
+                    <p className="text-[15px] font-medium text-danger-soft-foreground">
                       {copy.errorHeading}
                     </p>
-                    <p className="mt-1 text-sm leading-6 text-danger-soft-foreground">
+                    <p className="mt-1 text-[15px] leading-6 text-danger-soft-foreground">
                       {renderText(copy.errorTemplate, {
                         phone: (
                           <a
                             href={site.phone.call}
-                            className="font-medium underline underline-offset-4"
+                            className="inline-flex min-h-11 max-w-full items-center break-all align-middle font-medium underline underline-offset-4"
                           >
                             {site.phone.display}
                           </a>
@@ -379,16 +358,18 @@ export default function LeadForm({
                 </div>
               ) : null}
 
-              <div className="mt-6 grid grid-cols-2 gap-4">
+              <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <TextField
-                  className="min-w-0"
+                  className="min-w-0 lg:col-span-2"
                   name="name"
                   isRequired
                   isInvalid={Boolean(visibleError("name"))}
                 >
                   <Label htmlFor="ride-name">{copy.fields.name.label}</Label>
                   <Input
+                    className="h-[52px] rounded-medium"
                     id="ride-name"
+                    maxLength={120}
                     placeholder={copy.fields.name.placeholder}
                     autoComplete="name"
                     value={values.name}
@@ -398,7 +379,7 @@ export default function LeadForm({
                 </TextField>
 
                 <TextField
-                  className="min-w-0"
+                  className="min-w-0 lg:col-span-2"
                   name="phone"
                   type="tel"
                   isRequired
@@ -406,6 +387,7 @@ export default function LeadForm({
                 >
                   <Label htmlFor="ride-phone">{copy.fields.phone.label}</Label>
                   <Input
+                    className="h-[52px] rounded-medium"
                     id="ride-phone"
                     type="tel"
                     inputMode="tel"
@@ -418,14 +400,16 @@ export default function LeadForm({
                 </TextField>
 
                 <TextField
-                  className="col-span-2 min-w-0 sm:col-span-1"
+                  className="min-w-0 lg:col-span-2"
                   name="pickup"
                   isRequired
                   isInvalid={Boolean(visibleError("pickup"))}
                 >
                   <Label htmlFor="ride-pickup">{copy.fields.pickup.label}</Label>
                   <Input
+                    className="h-[52px] rounded-medium"
                     id="ride-pickup"
+                    maxLength={120}
                     placeholder={copy.fields.pickup.placeholder}
                     list={areaListId}
                     value={values.pickup}
@@ -435,14 +419,16 @@ export default function LeadForm({
                 </TextField>
 
                 <TextField
-                  className="col-span-2 min-w-0 sm:col-span-1"
+                  className="min-w-0 lg:col-span-2"
                   name="destination"
                   isRequired
                   isInvalid={Boolean(visibleError("destination"))}
                 >
                   <Label htmlFor="ride-destination">{copy.fields.destination.label}</Label>
                   <Input
+                    className="h-[52px] rounded-medium"
                     id="ride-destination"
+                    maxLength={120}
                     placeholder={copy.fields.destination.placeholder}
                     list={areaListId}
                     value={values.destination}
@@ -454,29 +440,56 @@ export default function LeadForm({
                 </TextField>
 
                 <div className="min-w-0">
-                  <TextField
+                  <Suspense fallback={<DateFieldFallback label={copy.fields.date.label} />}>
+                  <I18nProvider locale="en-GB">
+                  <DatePicker
                     name="date"
                     isRequired
+                    className="w-full"
                     isInvalid={Boolean(visibleError("date"))}
+                    minValue={today ? parseDate(today) : undefined}
+                    value={values.date ? parseDate(values.date) : null}
+                    onChange={(date) => update("date", date?.toString() ?? "")}
                   >
-                    <Label htmlFor="ride-date">{copy.fields.date.label}</Label>
-                    <div className="group relative min-w-0">
-                      <Input
-                        ref={dateRef}
-                        id="ride-date"
-                        type="date"
-                        className={`min-w-0 w-full ${values.date ? "text-transparent focus:text-foreground" : ""}`}
-                        value={values.date}
-                        onChange={(event) => update("date", event.target.value)}
-                      />
+                    <Label>{copy.fields.date.label}</Label>
+                    <DateField.Group id="ride-date" fullWidth className="h-[52px] rounded-medium">
+                      <DateField.Input aria-describedby={values.date ? "ride-date-selected" : undefined}>
+                        {(segment) => <DateField.Segment segment={segment} />}
+                      </DateField.Input>
+                      <DateField.Suffix>
+                        <DatePicker.Trigger aria-label="Choose date">
+                          <DatePicker.TriggerIndicator />
+                        </DatePicker.Trigger>
+                      </DateField.Suffix>
+                    </DateField.Group>
                       {values.date ? (
-                        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-foreground group-focus-within:hidden">
+                        <p id="ride-date-selected" className="text-[15px] text-muted" aria-live="polite">
                           {formatFieldDate(values.date)}
-                        </span>
+                        </p>
                       ) : null}
-                    </div>
                     <FieldError>{visibleError("date")}</FieldError>
-                  </TextField>
+                    <DatePicker.Popover>
+                      <Calendar aria-label="Choose ride date" minValue={today ? parseDate(today) : undefined}>
+                        <Calendar.Header>
+                          <Calendar.YearPickerTrigger>
+                            <Calendar.YearPickerTriggerHeading />
+                            <Calendar.YearPickerTriggerIndicator />
+                          </Calendar.YearPickerTrigger>
+                          <Calendar.NavButton slot="previous" />
+                          <Calendar.NavButton slot="next" />
+                        </Calendar.Header>
+                        <Calendar.Grid>
+                          <Calendar.GridHeader>{(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}</Calendar.GridHeader>
+                          <Calendar.GridBody>{(date) => <Calendar.Cell date={date} />}</Calendar.GridBody>
+                        </Calendar.Grid>
+                        <Calendar.YearPickerGrid>
+                          <Calendar.YearPickerGridBody>{({ year }) => <Calendar.YearPickerCell year={year} />}</Calendar.YearPickerGridBody>
+                        </Calendar.YearPickerGrid>
+                      </Calendar>
+                    </DatePicker.Popover>
+                  </DatePicker>
+                  </I18nProvider>
+                  </Suspense>
                 </div>
                 <TextField
                   className="min-w-0"
@@ -488,7 +501,7 @@ export default function LeadForm({
                   <Input
                     id="ride-time"
                     type="time"
-                    className="min-w-0 w-full"
+                    className="h-[52px] rounded-medium min-w-0 w-full"
                     min={site.serviceHours.opens}
                     max={site.serviceHours.closes}
                     step={60}
@@ -497,7 +510,7 @@ export default function LeadForm({
                     aria-describedby={hasValidTime && daypart ? "ride-time-selected" : undefined}
                   />
                   {hasValidTime && daypart ? (
-                    <p id="ride-time-selected" className="text-xs text-muted" aria-live="polite">
+                    <p id="ride-time-selected" className="text-[15px] text-muted" aria-live="polite">
                       {copy.dayparts[daypart]}
                     </p>
                   ) : null}
@@ -516,7 +529,7 @@ export default function LeadForm({
                 size="lg"
                 fullWidth
                 isDisabled={status === "submitting"}
-                className="mt-6 font-medium"
+                className="mt-6 min-h-14 rounded-medium bg-primary font-medium text-primary-foreground"
               >
                 {status === "submitting" ? (
                   <>
@@ -529,18 +542,11 @@ export default function LeadForm({
                 ) : (
                   <>
                     {copy.submitLabel}
-                    <ArrowRight className="size-4" aria-hidden="true" />
                   </>
                 )}
               </Button>
 
-              <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-xs leading-5 text-muted">
-                <CalendarDays
-                  className="mt-0.5 size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                {copy.contactNotice}
-              </p>
+
             </form>
           )}
         </Card>

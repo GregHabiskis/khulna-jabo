@@ -2,7 +2,7 @@
 
 @import "tailwindcss";
 
-/* HeroUI v3, imported selectively — only the components this page renders. */
+/* HeroUI v3, imported selectively for the components on this page. */
 @import "@heroui/styles/base";
 @import "@heroui/styles/base/scrollbar.css" layer(base);
 @import "@heroui/styles/components/button.css" layer(components);
@@ -15,86 +15,129 @@
 @import "@heroui/styles/components/input.css" layer(components);
 @import "@heroui/styles/components/label.css" layer(components);
 @import "@heroui/styles/components/field-error.css" layer(components);
+@import "@heroui/styles/components/date-input-group.css" layer(components);
+@import "@heroui/styles/components/date-field.css" layer(components);
+@import "@heroui/styles/components/date-picker.css" layer(components);
+@import "@heroui/styles/components/calendar.css" layer(components);
+@import "@heroui/styles/components/calendar-year-picker.css" layer(components);
+@import "@heroui/styles/components/popover.css" layer(components);
 @import "@heroui/styles/themes/default";
 @import "@heroui/styles/utilities";
 @import "@heroui/styles/variants";
 
 @theme inline {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system,
+  --font-sans: var(--font-jakarta), "Ride Taka", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
+  --color-content1: var(--content1);
+  --color-content2: var(--content2);
+  --color-content3: var(--content3);
+  --color-content4: var(--content4);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-divider: var(--divider);
+  --radius-medium: 0.75rem;
+  --radius-large: 0.875rem;
+  --radius-luxe: 1.5rem;
+  --color-ink: var(--ink);
+  --color-plum: var(--plum);
+  --color-footer-ink: var(--footer-ink);
+  --color-mist: var(--mist);
+  --color-lilac: var(--lilac);
+  --color-paper: var(--paper);
+  --color-champagne: var(--champagne);
+  --color-gold: var(--champagne);
+  --color-light-ink: var(--light-ink);
+  --color-light-muted: var(--light-muted);
+  --color-dark-ink: var(--dark-ink);
+  --color-dark-muted: var(--dark-muted);
+  --color-dark-line: var(--dark-line);
+  --color-chip-line: var(--chip-line);
+  --color-primary-on-ink: var(--primary-on-ink);
+  --shadow-violet: var(--violet-shadow);
 }
 
-/*
- * Khulna Jabo theme
- * One accent, one radius scale, one border, one shadow family.
- * Change --brand-accent to re-colour the whole page.
- */
+@font-face {
+  font-family: "Ride Taka";
+  src: url("/fonts/ride-taka.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+09F3;
+}
+
 :root {
-  --brand-accent: oklch(0.51 0.195 314);
-  --brand-accent-soft: oklch(0.972 0.016 314);
-
-  --background: oklch(0.982 0.006 312);
-  --foreground: oklch(0.225 0.022 300);
-
-  --surface: oklch(1 0 0);
-  --surface-foreground: var(--foreground);
-  --surface-secondary: oklch(0.965 0.008 312);
-  --surface-tertiary: oklch(0.945 0.012 312);
-  --overlay: oklch(1 0 0);
-  --overlay-foreground: var(--foreground);
-
-  --muted: oklch(0.5 0.018 300);
-
-  --default: oklch(0.95 0.009 312);
+  --background: #faf9fc;
+  --foreground: #211b2b;
+  --content1: #ffffff;
+  --content2: #f5f2fa;
+  --content3: #eee8f5;
+  --content4: #e5ddef;
+  --default: #eee9f4;
   --default-foreground: var(--foreground);
-
-  --accent: var(--brand-accent);
-  --accent-foreground: oklch(0.99 0.005 312);
-  --accent-hover: oklch(0.46 0.19 314);
-  --accent-soft: color-mix(in oklab, var(--brand-accent) 10%, transparent);
-  --accent-soft-foreground: color-mix(
-    in oklab,
-    var(--brand-accent) 74%,
-    var(--foreground) 26%
-  );
-  --accent-soft-hover: color-mix(in oklab, var(--brand-accent) 15%, transparent);
-
-  --success: oklch(0.64 0.16 152);
-  --success-foreground: oklch(0.99 0.005 152);
-
-  --field-background: oklch(1 0 0);
+  --primary: #7028a8;
+  --ink: #170c28;
+  --plum: #251540;
+  --footer-ink: #100820;
+  --mist: #f6f4f9;
+  --lilac: #efeaf7;
+  --paper: #fff;
+  --champagne: #c8a96b;
+  --light-ink: #1b1226;
+  --light-muted: #5e566e;
+  --dark-ink: #f4effa;
+  --dark-muted: #b3a8c7;
+  --dark-line: rgb(255 255 255 / 12%);
+  --chip-line: rgb(23 12 40 / 10%);
+  --primary-on-ink: #9550ce;
+  --violet-shadow: 0 24px 60px -20px rgb(23 12 40 / 25%);
+  --ticket-shadow: 0 16px 24px rgb(23 12 40 / 14%);
+  --primary-foreground: #ffffff;
+  --secondary: #efe4f8;
+  --secondary-foreground: #53247a;
+  --success: #176044;
+  --success-foreground: #ffffff;
+  --warning: #865000;
+  --warning-foreground: #ffffff;
+  --danger: #a52743;
+  --danger-foreground: #ffffff;
+  --muted: #5f556a;
+  --divider: #ded5e6;
+  --focus: var(--primary);
+  --surface: var(--content1);
+  --surface-foreground: var(--foreground);
+  --surface-secondary: var(--content2);
+  --surface-tertiary: var(--content3);
+  --overlay: var(--content1);
+  --overlay-foreground: var(--foreground);
+  --accent: var(--primary);
+  --accent-foreground: var(--primary-foreground);
+  --accent-hover: #5b1e8c;
+  --accent-soft: var(--secondary);
+  --accent-soft-foreground: var(--secondary-foreground);
+  --accent-soft-hover: var(--content4);
+  --field-background: var(--content1);
   --field-foreground: var(--foreground);
-  --field-placeholder: oklch(0.58 0.014 300);
-  --field-border: oklch(0.895 0.012 312);
+  --field-placeholder: var(--muted);
+  --field-border: #8c7e9a;
+  --field-border-hover: var(--muted);
+  --field-border-focus: var(--focus);
+  --field-hover: var(--content2);
+  --field-focus: var(--content1);
   --field-border-width: 1px;
-
-  --border: oklch(0.895 0.012 312);
-  --separator: oklch(0.93 0.01 312);
-  --focus: var(--brand-accent);
-  --link: var(--brand-accent);
-
-  /* Large, soft corners: cards land at 30px, fields at 16px. */
-  --radius: 0.625rem;
-  --field-radius: calc(var(--radius) * 1.6);
-
-  /* Layered, quiet shadows with a hint of the brand hue. */
-  --surface-shadow:
-    0 1px 2px 0 oklch(0.25 0.03 310 / 4%),
-    0 10px 30px -18px oklch(0.25 0.03 310 / 28%);
-  --overlay-shadow:
-    0 2px 4px 0 oklch(0.25 0.03 310 / 5%),
-    0 24px 60px -24px oklch(0.25 0.03 310 / 30%);
-  --field-shadow: 0 1px 2px 0 oklch(0.25 0.03 310 / 5%);
-  --raised-shadow:
-    inset 0 1px 0 0 oklch(1 0 0 / 22%),
-    0 8px 20px -12px oklch(0.35 0.14 314 / 55%);
-  --pressed-shadow: inset 0 2px 4px 0 oklch(0.25 0.03 310 / 18%);
+  --border: var(--divider);
+  --separator: var(--divider);
+  --link: var(--primary);
+  --radius: 0.75rem;
+  --field-radius: 0.75rem;
+  --surface-shadow: none;
+  --overlay-shadow: none;
+  --field-shadow: none;
 }
 
 html {
   color-scheme: light;
   scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: 64px;
 }
 
 body {
@@ -117,31 +160,135 @@ body {
 }
 
 @layer components {
+  .section-shell {
+    @apply mx-auto max-w-[1200px] px-5 md:px-8;
+    padding-block: clamp(64px, 8vw, 112px);
+  }
+
+  :where(#hero, #safety, #book, .site-footer)::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 1px;
+    background-color: color-mix(in srgb, var(--champagne) 40%, transparent);
+    pointer-events: none;
+    content: "";
+  }
+
+  :where(#book, .site-footer) > .section-shell {
+    padding-block-end: max(48px, env(safe-area-inset-bottom));
+  }
+
+  .site-footer > .section-shell {
+    padding-block-start: clamp(40px, 5vw, 64px);
+  }
+
+  .luxe-heading {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .luxe-body {
+    font-size: clamp(1rem, 1.3vw, 1.0625rem);
+    line-height: 1.65;
+    max-width: 62ch;
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+  }
+
+  h2 {
+    max-width: 24ch;
+  }
+
   .card {
-    border: var(--border-width) solid var(--border);
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-large);
   }
 
   .button {
-    border: var(--border-width) solid transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-medium);
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, translate 150ms ease;
   }
 
-  .button--primary {
-    border-color: color-mix(in oklab, var(--accent) 78%, black);
-    box-shadow: var(--raised-shadow);
+  .button:active:not(:disabled),
+  .button[data-pressed="true"]:not([data-disabled]) {
+    translate: 0 0;
   }
 
-  .button--primary:active,
-  .button--primary[data-pressed="true"] {
-    box-shadow: var(--pressed-shadow);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .button:hover:not(:disabled):not([data-disabled]) {
+      translate: 0 -1px;
+    }
   }
 
   .button--secondary,
   .button--outline {
-    border-color: var(--border);
+    border-color: var(--field-border);
   }
 
   .chip {
-    border: var(--border-width) solid
-      color-mix(in oklab, var(--chip-bg) 82%, var(--chip-fg));
+    border: 1px solid var(--divider);
+    border-radius: 999px;
   }
+
+  :where(a, button, input, summary):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .luxe-dark {
+    --focus: var(--primary-on-ink);
+  }
+
+  .luxe-dark .button--primary {
+    background-color: var(--primary-on-ink);
+    color: var(--paper);
+  }
+
+  .luxe-dark .button--outline {
+    color: var(--dark-ink);
+    border-color: var(--dark-muted);
+    background-color: transparent;
+  }
+
+  .luxe-dark .button--outline:hover {
+    background-color: var(--plum);
+  }
+
+  .luxe-form {
+    --focus: var(--primary);
+  }
+
+  .luxe-form .button--primary {
+    background-color: var(--primary);
+    color: var(--paper);
+  }
+
+  .luxe-form .input {
+    min-height: 52px;
+  }
+
+  .site-header {
+    height: 64px;
+    background: color-mix(in srgb, var(--ink) 85%, transparent);
+    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    backdrop-filter: blur(14px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button {
+      transition: none;
+      translate: none;
+    }
+  }
+}
+
+/* Keep date input text at body size at every breakpoint. */
+.date-input-group__input {
+  font-size: 1rem;
 }

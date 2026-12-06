@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -29,9 +29,10 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title,
     description,
+    images: ["/opengraph-image"],
   },
   robots: {
     index: true,
@@ -39,30 +40,7 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  name: site.name,
-  description,
-  url: site.url,
-  telephone: site.phone.tel,
-  priceRange:
-    site.fares.currency +
-    site.fares.minimum +
-    "–" +
-    site.fares.currency +
-    (site.fares.base + site.fares.perKm * 10),
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: site.location.city,
-    addressRegion: site.location.region,
-    addressCountry: "BD",
-  },
-  areaServed: site.serviceAreas.map((area) => ({
-    "@type": "Place",
-    name: area,
-  })),
-};
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({
   children,
@@ -79,10 +57,6 @@ export default function RootLayout({
           {site.skipLink}
         </a>
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-        />
       </body>
     </html>
   );
