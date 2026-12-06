@@ -19,6 +19,7 @@ test("only forwards valid ride requests that pass the honeypot and timing checks
   }
   const fetch = t.mock.method(globalThis, "fetch", async () => new Response());
   const log = t.mock.method(console, "error", () => {});
+  const warn = t.mock.method(console, "warn", () => {});
   const valid = {
     name: "  A &\n  B ",
     phone: " 01711-123456 ",
@@ -37,10 +38,11 @@ test("only forwards valid ride requests that pass the honeypot and timing checks
 
   await expectOK(ride(valid, "other"));
   for (const change of [
-    { "bot-field": " " },
+    { "bot-field": "private spam content" },
     { "form-submitted-at": "1796515202999" },
     { "form-started-at": "1796515204000" },
     { "form-started-at": undefined },
+    { "form-started-at": "0" },
     { "form-submitted-at": "Infinity" },
     { phone: "01711-12345" },
     { phone: "02111-123456" },
@@ -53,6 +55,10 @@ test("only forwards valid ride requests that pass the honeypot and timing checks
     await expectOK(ride({ ...valid, ...change }));
   }
   assert.equal(fetch.mock.callCount(), 0);
+  assert.deepEqual(warn.mock.calls.map(({ arguments: args }) => args), [
+    ["Ride request dropped: honeypot filled."],
+    ...Array.from({ length: 5 }, () => ["Ride request dropped: under 3 seconds or invalid timing."]),
+  ]);
 
   await expectOK(ride(valid));
   assert.equal(fetch.mock.callCount(), 1);

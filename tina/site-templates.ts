@@ -133,7 +133,7 @@ export const siteTemplates: Template[] = [
       group("fields", [
         rideField("name", "Name"), rideField("phone", "Phone"), rideField("pickup", "Pickup"),
         rideField("destination", "Destination"), rideField("date", "Date", false),
-        group("time", [...texts("label", "requiredMessage"), paragraph("invalidTemplate", keepTokens)]),
+        group("time", [...texts("label", "requiredMessage"), paragraph("invalidTemplate", keepTokens), ...texts("pickerHeading", "pickerTrigger", "hourLabel", "minuteLabel", "doneLabel")]),
       ], "Field labels and validation"),
       group("dayparts", texts("morning", "noon", "afternoon", "evening")),
       ...texts("submitLabel", "submittingLabel"), paragraph("contactNotice"),

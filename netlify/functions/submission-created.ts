@@ -22,7 +22,13 @@ export default async function submissionCreated(request: Request) {
     if (payload?.form_name !== "ride-request") return new Response("OK");
 
     const fields = payload.data;
-    if (!fields || typeof fields !== "object" || fields["bot-field"] || !elapsedAtLeastThreeSeconds(fields)) {
+    if (!fields || typeof fields !== "object") return new Response("OK");
+    if (fields["bot-field"]) {
+      console.warn("Ride request dropped: honeypot filled.");
+      return new Response("OK");
+    }
+    if (!elapsedAtLeastThreeSeconds(fields)) {
+      console.warn("Ride request dropped: under 3 seconds or invalid timing.");
       return new Response("OK");
     }
 

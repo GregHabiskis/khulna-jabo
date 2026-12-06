@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, Suspense, startTransition, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, Suspense, startTransition, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   Button,
   Calendar,
@@ -11,13 +11,17 @@ import {
   Input,
   Label,
   Link,
+  ListBox,
+  Popover,
   TextField,
+  TimeField,
 } from "@heroui/react";
 import { I18nProvider } from "@heroui/react/rac";
-import { parseDate } from "@internationalized/date";
+import { parseDate, parseTime } from "@internationalized/date";
 import {
   AlertCircle,
   CheckCircle2,
+  Clock3,
   LoaderCircle,
   MessageCircle,
   Phone,
@@ -42,6 +46,17 @@ const emptyValues: FormValues = {
 };
 
 const areaListId = "coverage-areas";
+const desktopTimeQuery = "(min-width: 1024px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse))";
+
+function subscribeDesktopTime(callback: () => void) {
+  const query = window.matchMedia(desktopTimeQuery);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+function isDesktopTime() {
+  return window.matchMedia(desktopTimeQuery).matches;
+}
 
 function formatText(template: string, values: Record<string, string>) {
   return template.replace(/\{([a-zA-Z]+)\}/g, (token, key: string) =>
@@ -92,6 +107,105 @@ function formatFieldDate(value: string) {
     day: "numeric",
     month: "long",
   })}`;
+}
+
+function TimeChoices({
+  value,
+  opens,
+  closes,
+  serviceHoursLabel,
+  copy,
+  onChange,
+  onDone,
+}: {
+  value: string;
+  opens: string;
+  closes: string;
+  serviceHoursLabel: string;
+  copy: typeof defaultCopy.fields.time;
+  onChange: (value: string) => void;
+  onDone: () => void;
+}) {
+  const valid = /^\d{2}:\d{2}$/.test(value) && value >= opens && value <= closes;
+  const selected = valid ? value : opens;
+  const [hour, minute] = selected.split(":").map(Number);
+  const firstHour = Number(opens.slice(0, 2));
+  const lastHour = Number(closes.slice(0, 2));
+  const pad = (number: number) => String(number).padStart(2, "0");
+  const minutes = Array.from({ length: 60 }, (_, index) => `${pad(hour)}:${pad(index)}`)
+    .filter((time) => time >= opens && time <= closes);
+
+  function changeHour(nextHour: number) {
+    const next = `${pad(nextHour)}:${pad(minute)}`;
+    onChange(next < opens ? opens : next > closes ? closes : next);
+  }
+
+  return (
+    <Popover.Dialog className="outline-none">
+      <Popover.Heading className="mb-1 text-base font-semibold">{copy.pickerHeading}</Popover.Heading>
+      <p className="mb-4 text-sm text-muted">
+        {serviceHoursLabel}
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-1.5 text-sm font-medium">
+          <span>{copy.hourLabel}</span>
+          <ListBox
+            aria-label={copy.hourLabel}
+            data-time-hours
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={[String(hour)]}
+            onSelectionChange={(keys) => {
+              if (keys !== "all") {
+                const key = keys.values().next().value;
+                if (key !== undefined) changeHour(Number(key));
+              }
+            }}
+            className="h-48 overflow-y-auto rounded-medium bg-content2/40 p-1 outline-none [scrollbar-width:none]"
+          >
+            {Array.from({ length: lastHour - firstHour + 1 }, (_, index) => firstHour + index).map((item) => (
+              <ListBox.Item id={String(item)} key={item} textValue={`${pad(item % 12 || 12)} ${item < 12 ? "AM" : "PM"}`} className="justify-center rounded-medium text-sm data-[selected=true]:bg-primary/15 data-[selected=true]:font-semibold data-[selected=true]:text-primary">
+                {pad(item % 12 || 12)} {item < 12 ? "AM" : "PM"}
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </div>
+        <div className="grid gap-1.5 text-sm font-medium">
+          <span>{copy.minuteLabel}</span>
+          <ListBox
+            aria-label={copy.minuteLabel}
+            data-time-minutes
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={[selected]}
+            onSelectionChange={(keys) => {
+              if (keys !== "all") {
+                const key = keys.values().next().value;
+                if (key !== undefined) onChange(String(key));
+              }
+            }}
+            className="h-48 overflow-y-auto rounded-medium bg-content2/40 p-1 outline-none [scrollbar-width:none]"
+          >
+            {minutes.map((time) => (
+              <ListBox.Item id={time} key={time} textValue={time.slice(3)} className="justify-center rounded-medium text-sm data-[selected=true]:bg-primary/15 data-[selected=true]:font-semibold data-[selected=true]:text-primary">
+                {time.slice(3)}
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </div>
+      </div>
+      <Button
+        type="button"
+        className="mt-4 w-full rounded-medium bg-primary text-primary-foreground"
+        onPress={() => {
+          if (!valid) onChange(selected);
+          onDone();
+        }}
+      >
+        {copy.doneLabel}
+      </Button>
+    </Popover.Dialog>
+  );
 }
 
 function validate(values: FormValues, copy: typeof defaultCopy, site: Site): FormErrors {
@@ -156,6 +270,8 @@ export default function LeadForm({
   const submittingRef = useRef(false);
   const startedAtRef = useRef(0);
   const [today, setToday] = useState<string | null>(null);
+  const [timeOpen, setTimeOpen] = useState(false);
+  const desktopTime = useSyncExternalStore(subscribeDesktopTime, isDesktopTime, () => false);
   const hasValidTime = isRideTime(values.time, site.serviceHours);
   const invalidSelectedTime = values.time !== "" && !hasValidTime;
   const errors = validatedFields.length || invalidSelectedTime ? validate(values, copy, site) : {};
@@ -165,7 +281,6 @@ export default function LeadForm({
       : undefined;
 
   useEffect(() => {
-    startedAtRef.current = Date.now();
     startTransition(() => setToday(localToday()));
   }, []);
 
@@ -194,7 +309,7 @@ export default function LeadForm({
     if (firstError) {
       setStatus("idle");
       const target = document.getElementById(`ride-${firstError}`);
-      if (firstError === "date") {
+      if (firstError === "date" || (firstError === "time" && desktopTime)) {
         target?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
       } else {
         target?.focus();
@@ -244,7 +359,7 @@ export default function LeadForm({
   }
 
   function resetForm() {
-    startedAtRef.current = Date.now();
+    startedAtRef.current = 0;
     setValues(emptyValues);
     setValidatedFields([]);
     setSubmitted(null);
@@ -313,7 +428,15 @@ export default function LeadForm({
               </Button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate>
+            <form
+              onFocusCapture={({ target }) => {
+                if (!startedAtRef.current && target.matches('input:not([type="hidden"]), [role="spinbutton"], [data-slot="date-picker-trigger"], [data-time-trigger]')) {
+                  startedAtRef.current = Date.now();
+                }
+              }}
+              onSubmit={handleSubmit}
+              noValidate
+            >
               <div hidden aria-hidden="true">
                 <label htmlFor="bot-field">Leave this field empty</label>
                 <input id="bot-field" name="bot-field" tabIndex={-1} autoComplete="off" />
@@ -377,7 +500,6 @@ export default function LeadForm({
                   />
                   <FieldError>{visibleError("name")}</FieldError>
                 </TextField>
-
                 <TextField
                   className="min-w-0 lg:col-span-2"
                   name="phone"
@@ -491,6 +613,58 @@ export default function LeadForm({
                   </I18nProvider>
                   </Suspense>
                 </div>
+                {desktopTime ? (
+                  <I18nProvider locale="en-GB">
+                    <TimeField
+                      className="min-w-0"
+                      name="time"
+                      isRequired
+                      isInvalid={Boolean(visibleError("time"))}
+                      value={values.time ? parseTime(values.time) : null}
+                      onChange={(time) => update("time", time ? time.toString().slice(0, 5) : "")}
+                      granularity="minute"
+                      hourCycle={12}
+                    >
+                      <Label>{copy.fields.time.label}</Label>
+                      <TimeField.Group id="ride-time" fullWidth className="h-[52px] rounded-medium">
+                        <TimeField.Input aria-describedby={hasValidTime && daypart ? "ride-time-selected" : undefined}>
+                          {(segment) => <TimeField.Segment segment={segment} />}
+                        </TimeField.Input>
+                        <TimeField.Suffix className="pointer-events-auto">
+                          <Popover isOpen={timeOpen} onOpenChange={setTimeOpen}>
+                            <Button
+                              type="button"
+                              isIconOnly
+                              variant="ghost"
+                              aria-label={copy.fields.time.pickerTrigger}
+                              data-time-trigger
+                              className="size-10 min-w-0 rounded-medium text-muted"
+                            >
+                              <Clock3 className="size-4" aria-hidden="true" />
+                            </Button>
+                            <Popover.Content placement="bottom end" className="w-64">
+                              <TimeChoices
+                                value={values.time}
+                                opens={site.serviceHours.opens}
+                                closes={site.serviceHours.closes}
+                                serviceHoursLabel={site.serviceHours.label}
+                                copy={copy.fields.time}
+                                onChange={(time) => update("time", time)}
+                                onDone={() => setTimeOpen(false)}
+                              />
+                            </Popover.Content>
+                          </Popover>
+                        </TimeField.Suffix>
+                      </TimeField.Group>
+                      {hasValidTime && daypart ? (
+                        <p id="ride-time-selected" className="text-[15px] text-muted" aria-live="polite">
+                          {copy.dayparts[daypart]}
+                        </p>
+                      ) : null}
+                      <FieldError>{visibleError("time")}</FieldError>
+                    </TimeField>
+                  </I18nProvider>
+                ) : (
                 <TextField
                   className="min-w-0"
                   name="time"
@@ -516,6 +690,7 @@ export default function LeadForm({
                   ) : null}
                   <FieldError>{visibleError("time")}</FieldError>
                 </TextField>
+                )}
               </div>
 
               <datalist id={areaListId}>
