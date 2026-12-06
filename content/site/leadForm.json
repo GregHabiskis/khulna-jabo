@@ -13,7 +13,7 @@
     "pickup": { "label": "Pickup", "placeholder": "Where should we meet you?", "requiredMessage": "Enter your pickup point.", "invalidMessage": "Enter a little more detail." },
     "destination": { "label": "Destination", "placeholder": "Where are you going?", "requiredMessage": "Enter your destination.", "invalidMessage": "Enter a little more detail." },
     "date": { "label": "Date", "requiredMessage": "Choose a ride date.", "invalidMessage": "Choose today or a later date." },
-    "time": { "label": "Time", "requiredMessage": "Choose a ride time.", "invalidTemplate": "Choose a time from {serviceHours}.", "pickerHeading": "Choose a time", "pickerTrigger": "Choose time", "hourLabel": "Hour", "minuteLabel": "Minute", "doneLabel": "Done" }
+    "time": { "label": "Time", "requiredMessage": "Choose a ride time.", "invalidTemplate": "Choose a time from {serviceHours}.", "pickerHeading": "Choose a time", "pickerTrigger": "Choose time", "hourLabel": "Hour", "minuteLabel": "Minute", "doneLabel": "Done", "clearLabel": "Clear", "cancelLabel": "Cancel", "setLabel": "Set", "keyboardLabel": "Enter time with keyboard", "dialLabel": "Choose time on clock", "placeholder": "Choose time" }
   },
   "dayparts": {
     "morning": "morning",

@@ -30,6 +30,7 @@ import { site as defaultSite, type Site } from "@/config/site";
 import { formatRideTime, isRideTime, rideDaypart } from "@/lib/ride-time";
 import RoadTexture from "@/components/RoadTexture";
 import defaultCopy from "../../../content/site/leadForm.json";
+import AnalogTimePicker from "./AnalogTimePicker";
 
 type Field = "name" | "phone" | "pickup" | "destination" | "date" | "time";
 type FormValues = Record<Field, string>;
@@ -671,31 +672,14 @@ export default function LeadForm({
                     </TimeField>
                   </I18nProvider>
                 ) : (
-                <TextField
-                  className="min-w-0"
-                  name="time"
-                  isRequired
-                  isInvalid={Boolean(visibleError("time"))}
-                >
-                  <Label htmlFor="ride-time">{copy.fields.time.label}</Label>
-                  <Input
-                    id="ride-time"
-                    type="time"
-                    className="h-[52px] rounded-medium min-w-0 w-full"
-                    min={site.serviceHours.opens}
-                    max={site.serviceHours.closes}
-                    step={60}
-                    value={values.time}
-                    onChange={(event) => update("time", event.target.value)}
-                    aria-describedby={hasValidTime && daypart ? "ride-time-selected" : undefined}
-                  />
-                  {hasValidTime && daypart ? (
-                    <p id="ride-time-selected" className="text-[15px] text-muted" aria-live="polite">
-                      {copy.dayparts[daypart]}
-                    </p>
-                  ) : null}
-                  <FieldError>{visibleError("time")}</FieldError>
-                </TextField>
+                <AnalogTimePicker
+                  value={values.time}
+                  defaultTime={site.serviceHours.opens}
+                  copy={copy.fields.time}
+                  helper={hasValidTime && daypart ? copy.dayparts[daypart] : undefined}
+                  error={visibleError("time")}
+                  onChange={(time) => update("time", time)}
+                />
                 )}
               </div>
 
