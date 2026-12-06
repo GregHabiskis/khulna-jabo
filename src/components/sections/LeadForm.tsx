@@ -131,8 +131,7 @@ function TimeChoices({
   const firstHour = Number(opens.slice(0, 2));
   const lastHour = Number(closes.slice(0, 2));
   const pad = (number: number) => String(number).padStart(2, "0");
-  const minutesForHour = (hour: number) => ["00", "15", "30", "45"]
-    .map((minute) => `${pad(hour)}:${minute}`)
+  const minutesForHour = (hour: number) => Array.from({ length: 12 }, (_, index) => `${pad(hour)}:${pad(index * 5)}`)
     .filter((time) => time >= opens && time <= closes);
   const hours = Array.from({ length: lastHour - firstHour + 1 }, (_, index) => firstHour + index)
     .filter((hour) => minutesForHour(hour).length > 0);
