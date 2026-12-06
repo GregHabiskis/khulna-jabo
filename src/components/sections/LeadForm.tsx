@@ -127,17 +127,23 @@ function TimeChoices({
   onDone: () => void;
 }) {
   const valid = /^\d{2}:\d{2}$/.test(value) && value >= opens && value <= closes;
-  const selected = valid ? value : opens;
-  const [hour, minute] = selected.split(":").map(Number);
   const firstHour = Number(opens.slice(0, 2));
   const lastHour = Number(closes.slice(0, 2));
   const pad = (number: number) => String(number).padStart(2, "0");
-  const minutes = Array.from({ length: 60 }, (_, index) => `${pad(hour)}:${pad(index)}`)
+  const minutesForHour = (hour: number) => ["00", "15", "30", "45"]
+    .map((minute) => `${pad(hour)}:${minute}`)
     .filter((time) => time >= opens && time <= closes);
+  const hours = Array.from({ length: lastHour - firstHour + 1 }, (_, index) => firstHour + index)
+    .filter((hour) => minutesForHour(hour).length > 0);
+  const selected = valid ? value : minutesForHour(hours[0] ?? firstHour)[0];
+  const [hour, minute] = (selected ?? opens).split(":").map(Number);
+  const minutes = minutesForHour(hour);
 
   function changeHour(nextHour: number) {
     const next = `${pad(nextHour)}:${pad(minute)}`;
-    onChange(next < opens ? opens : next > closes ? closes : next);
+    const options = minutesForHour(nextHour);
+    const choice = options.find((time) => time >= next) ?? options.at(-1);
+    if (choice) onChange(choice);
   }
 
   return (
@@ -163,7 +169,7 @@ function TimeChoices({
             }}
             className="h-48 overflow-y-auto rounded-medium bg-content2/40 p-1 outline-none [scrollbar-width:none]"
           >
-            {Array.from({ length: lastHour - firstHour + 1 }, (_, index) => firstHour + index).map((item) => (
+            {hours.map((item) => (
               <ListBox.Item id={String(item)} key={item} textValue={`${pad(item % 12 || 12)} ${item < 12 ? "AM" : "PM"}`} className="justify-center rounded-medium text-sm data-[selected=true]:bg-primary/15 data-[selected=true]:font-semibold data-[selected=true]:text-primary">
                 {pad(item % 12 || 12)} {item < 12 ? "AM" : "PM"}
               </ListBox.Item>
@@ -177,7 +183,7 @@ function TimeChoices({
             data-time-minutes
             selectionMode="single"
             disallowEmptySelection
-            selectedKeys={[selected]}
+            selectedKeys={selected && minutes.includes(selected) ? [selected] : []}
             onSelectionChange={(keys) => {
               if (keys !== "all") {
                 const key = keys.values().next().value;
@@ -198,7 +204,7 @@ function TimeChoices({
         type="button"
         className="mt-4 w-full rounded-medium bg-primary text-primary-foreground"
         onPress={() => {
-          if (!valid) onChange(selected);
+          if (!valid && selected) onChange(selected);
           onDone();
         }}
       >
