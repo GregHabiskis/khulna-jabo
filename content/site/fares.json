@@ -7,10 +7,6 @@
   "note": "Sample launch fares. Your rider confirms the exact fare before pickup.",
   "heading": "A fare you can work out.",
   "description": "The rider confirms the exact fare before pickup.",
-  "tableLabel": "Motorbike taxi fares in Khulna, in Bangladeshi taka",
-  "chargeHeading": "Charge",
-  "fareHeadingBefore": "Fare (",
-  "fareHeadingAfter": ")",
   "meaningHeading": "Example: 5 km ride",
   "caption": "Sample launch fares, paid in cash at drop-off.",
   "rows": [

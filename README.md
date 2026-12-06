@@ -30,6 +30,7 @@ Other scripts:
 
 ```fish
 pnpm lint
+pnpm test
 pnpm build
 pnpm start
 ```
@@ -79,10 +80,10 @@ Without both build variables, the production admin URL returns 404 rather
 than exposing the unauthenticated local editor. The public site still builds.
 
 Use the international phone number (for example, `+8801911678797`) to control
-both contact links. Enter service hours in `HH:MM` with 24-hour values. Keep
-named placeholders such as `{name}` intact in messages so the booking details
-can be filled in. Fares remain samples; replace them in **Fares table** before
-advertising them as live rates.
+the displayed number and both contact links. Enter service hours in `HH:MM`
+with 24-hour values. Keep named placeholders such as `{name}` intact in
+messages so the booking details can be filled in. Fares remain samples;
+replace them in **Fares table** before advertising them as live rates.
 
 ### Colours and shape
 
@@ -105,16 +106,16 @@ component CSS import there too (for example
 The form in `src/components/sections/LeadForm.tsx` checks:
 
 - Name, phone, pickup, destination, date, and time are all required.
-- Phone numbers are stripped of spaces and hyphens, then matched against
-  `^(?:\+?88)?01[3-9]\d{8}$`.
+- Phone numbers are stripped of spaces and hyphens. The form accepts `01`
+  followed by nine digits, with or without the `+88` prefix.
 - Pickup and destination show the coverage-area list as autocomplete options.
-- The date cannot be earlier than today.
-- Ride times must be within the published service hours (Khulna local time).
+- The date and time must be within the published service hours and cannot
+  be earlier than the current minute in Khulna, regardless of device time zone.
 
 Nothing is stored in a database. Submissions go to Netlify Forms.
 
-- Success: confirmation, plus a WhatsApp link to the site config number with
-  the request details prefilled and URL-encoded in the message text.
+- Success confirms that the form accepted the request. A rider still needs to
+  call back to confirm the trip.
 
 ### How Netlify Forms is wired
 
@@ -131,10 +132,13 @@ deployed site.
 ## Telegram notification
 
 Netlify invokes `netlify/functions/submission-created.ts` for verified form
-submissions. It sends plain-text Telegram messages for `ride-request` only and
-ignores submissions with a filled honeypot. The message includes the ride
+submissions. It sends plain-text Telegram messages for valid `ride-request`
+submissions only and ignores submissions with a filled honeypot. Fast
+submissions are not dropped just for being fast. The message includes the ride
 details and a WhatsApp link for the rider to contact the customer. Netlify
-Forms stores the request even if the Telegram notification fails.
+Forms stores the request even if the Telegram notification fails. If delivery
+of the form event is delayed past the requested minute, the function skips
+that Telegram alert; staff can still find the request in Forms.
 
 ### Telegram setup
 
@@ -170,8 +174,8 @@ Forms stores the request even if the Telegram notification fails.
 - GitHub: <https://github.com/GregHabiskis/khulna-jabo>
 
 Pushes to `main` trigger a Netlify build from the connected GitHub repository.
-`netlify.toml` sets the build command (`pnpm build`), the publish directory
-(`.next`), `NODE_VERSION = "22"`, and HTML form detection. It also declares
+`netlify.toml` sets the build command (`pnpm test && pnpm build`), the publish
+directory (`.next`), `NODE_VERSION = "22"`, and HTML form detection. It also declares
 `@netlify/plugin-nextjs`: Netlify auto-installs the runtime for sites imported
 through its UI, but this project was linked through the API, so the plugin is
 listed explicitly.
@@ -184,9 +188,17 @@ netlify deploy --build --prod
 
 ### Form notifications
 
-An email notification for the `ride-request` form is configured. Manage it
-under **Forms → Notifications** in Netlify; use an inbox the team checks, since
-every ride request arrives there.
+Use **Forms → Notifications** in Netlify to confirm that `ride-request` sends
+email to an inbox the team checks. With the inbox owner’s approval, use one
+marked test request after deployment and confirm receipt in Netlify Forms,
+email, and Telegram.
+
+If Telegram stops arriving, check the email inbox and Netlify Forms for
+requests before trying to resend anything. In the `submission-created` function
+logs, look for `BOOKING_TELEGRAM_FAILURE`. If a log monitor is already
+connected, alert the team when two failures appear in 10 minutes. Check the
+bot credentials and destination, then follow up on stored requests. The
+function does not retry Telegram sends automatically.
 
 ## Verification
 
@@ -194,6 +206,7 @@ Before shipping, run:
 
 ```fish
 pnpm lint
+pnpm test
 pnpm build
 pnpm start
 ```
@@ -212,7 +225,7 @@ src/app/page.tsx                 Section order
 src/app/robots.ts                robots.txt
 src/app/sitemap.ts               sitemap.xml
 src/app/icon.svg                 Favicon / app icon
-src/components/sections/         Navbar, Hero, HowItWorks, WhyUs, Fares,
+src/components/sections/         Navbar, Hero, HowItWorks, Fares,
                                  Coverage, Safety, Faq, LeadForm, Footer
 content/site/                    Editable TinaCMS documents
 tina/                            Tina admin configuration and field schema

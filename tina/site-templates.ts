@@ -1,12 +1,13 @@
 import type { Template, TinaField } from "tinacms";
+import { clockError, fareError, hoursOrderError, phoneError } from "../src/lib/site-validation.mjs";
 
 function fieldLabel(name: string) {
   const label = name.replace(/([a-z])([A-Z])/g, "$1 $2");
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-function text(name: string, label = fieldLabel(name)): TinaField {
-  return { name, label, type: "string", required: true };
+function text(name: string, label = fieldLabel(name), ui?: Extract<TinaField, { type: "string"; list?: false }>["ui"]): TinaField {
+  return { name, label, type: "string", required: true, ...(ui && { ui }) };
 }
 
 function texts(...names: string[]) {
@@ -55,11 +56,13 @@ export const siteTemplates: Template[] = [
       ...texts("name", "tagline", "pageTitle", "skipLink"),
       group("labels", texts("book", "call", "whatsapp", "howItWorks", "fares", "coverage", "safety", "faq"), "Shared links and buttons"),
       paragraph("description"),
-      group("phone", [text("display", "Display number"), text("tel", "International number (e.g. +8801911678797)")]),
+      group("phone", [text("tel", "International number (e.g. +8801911678797)", { validate: phoneError })]),
       group("location", texts("city", "country", "label", "region")),
       group("hours", [
-        text("opens", "Opening time (24-hour HH:MM)"),
-        text("closes", "Closing time (24-hour HH:MM)"),
+        text("opens", "Opening time (24-hour HH:MM)", { validate: clockError }),
+        text("closes", "Closing time (24-hour HH:MM)", {
+          validate: (value, values) => clockError(value) ?? hoursOrderError(values.hours?.opens, value),
+        }),
         text("separator", "Word between opening and closing times"),
       ]),
       { name: "serviceAreas", label: "Service areas", type: "string", list: true, required: true },
@@ -91,12 +94,12 @@ export const siteTemplates: Template[] = [
   {
     name: "fares", label: "Fares table",
     fields: [
-      { name: "base", label: "Base fare", type: "number", required: true },
-      { name: "perKm", label: "Price per kilometre", type: "number", required: true },
-      { name: "minimum", label: "Minimum fare", type: "number", required: true },
+      { name: "base", label: "Base fare", type: "number", required: true, ui: { validate: fareError } },
+      { name: "perKm", label: "Price per kilometre", type: "number", required: true, ui: { validate: fareError } },
+      { name: "minimum", label: "Minimum fare", type: "number", required: true, ui: { validate: fareError } },
       text("currency", "Currency symbol"), paragraph("note"),
       text("heading"), paragraph("description"),
-      ...texts("tableLabel", "chargeHeading", "fareHeadingBefore", "fareHeadingAfter", "meaningHeading"),
+      text("meaningHeading"),
       paragraph("caption"),
       repeat("rows", [choice("fareKey", ["base", "perKm", "minimum"]), text("label"), paragraph("note")], "label"),
     ],
@@ -133,7 +136,7 @@ export const siteTemplates: Template[] = [
       group("fields", [
         rideField("name", "Name"), rideField("phone", "Phone"), rideField("pickup", "Pickup"),
         rideField("destination", "Destination"), rideField("date", "Date", false),
-        group("time", [...texts("label", "requiredMessage"), paragraph("invalidTemplate", keepTokens), ...texts("pickerHeading", "pickerTrigger", "hourLabel", "minuteLabel", "doneLabel", "clearLabel", "cancelLabel", "setLabel", "keyboardLabel", "dialLabel", "placeholder")]),
+        group("time", [...texts("label", "requiredMessage", "pastMessage"), paragraph("invalidTemplate", keepTokens), ...texts("pickerHeading", "pickerTrigger", "hourLabel", "minuteLabel", "doneLabel", "clearLabel", "cancelLabel", "setLabel", "keyboardLabel", "dialLabel", "placeholder")]),
       ], "Field labels and validation"),
       group("dayparts", texts("morning", "noon", "afternoon", "evening")),
       ...texts("submitLabel", "submittingLabel"), paragraph("contactNotice"),

@@ -8,7 +8,8 @@
     "tina:dev": "tinacms dev --noTelemetry -c \"next dev\"",
     "tina:build": "node --env-file-if-exists=.env tina/build-admin.mjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@heroui/react": "^3.2.8",
@@ -18,7 +19,6 @@
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwind-variants": "^4.1.0",
     "tinacms": "3.15.2"
   },
   "devDependencies": {

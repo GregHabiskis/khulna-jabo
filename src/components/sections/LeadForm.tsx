@@ -27,7 +27,7 @@ import {
   Phone,
 } from "lucide-react";
 import { site as defaultSite, type Site } from "@/config/site";
-import { formatRideTime, isRideTime, rideDaypart } from "@/lib/ride-time";
+import { dhakaRideMinute, formatRideTime, isRideTime, rideDaypart, validateRideSchedule } from "@/lib/ride-time";
 import RoadTexture from "@/components/RoadTexture";
 import defaultCopy from "../../../content/site/leadForm.json";
 import AnalogTimePicker from "./AnalogTimePicker";
@@ -72,13 +72,6 @@ function renderText(template: string, values: Record<string, ReactNode>) {
       ? <Fragment key={index}>{values[key]}</Fragment>
       : part;
   });
-}
-
-function localToday() {
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
-
-  return local.toISOString().slice(0, 10);
 }
 
 function DateFieldFallback({ label }: { label: string }) {
@@ -245,9 +238,10 @@ function validate(values: FormValues, copy: typeof defaultCopy, site: Site): For
     errors.destination = copy.fields.destination.invalidMessage;
   }
 
+  const scheduleError = validateRideSchedule(values.date, values.time, site.serviceHours);
   if (!values.date) {
     errors.date = copy.fields.date.requiredMessage;
-  } else if (values.date < localToday()) {
+  } else if (scheduleError === "date") {
     errors.date = copy.fields.date.invalidMessage;
   }
 
@@ -257,6 +251,8 @@ function validate(values: FormValues, copy: typeof defaultCopy, site: Site): For
     errors.time = formatText(copy.fields.time.invalidTemplate, {
       serviceHours: site.serviceHours.label,
     });
+  } else if (scheduleError === "past") {
+    errors.time = copy.fields.time.pastMessage;
   }
 
   return errors;
@@ -274,7 +270,6 @@ export default function LeadForm({
   const successRef = useRef<HTMLDivElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const submittingRef = useRef(false);
-  const startedAtRef = useRef(0);
   const [today, setToday] = useState<string | null>(null);
   const [timeOpen, setTimeOpen] = useState(false);
   const desktopTime = useSyncExternalStore(subscribeDesktopTime, isDesktopTime, () => false);
@@ -287,7 +282,10 @@ export default function LeadForm({
       : undefined;
 
   useEffect(() => {
-    startTransition(() => setToday(localToday()));
+    const refreshToday = () => startTransition(() => setToday(dhakaRideMinute().date));
+    refreshToday();
+    const timer = window.setInterval(refreshToday, 30_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -305,8 +303,6 @@ export default function LeadForm({
     event.preventDefault();
     if (submittingRef.current) return;
     const formData = new FormData(event.currentTarget);
-    formData.set("form-started-at", String(startedAtRef.current));
-    formData.set("form-submitted-at", String(Date.now()));
 
     const nextErrors = validate(values, copy, site);
     setValidatedFields(Object.keys(emptyValues) as Field[]);
@@ -342,8 +338,6 @@ export default function LeadForm({
       date: values.date,
       time: formatRideTime(values.time),
       "bot-field": String(formData.get("bot-field") ?? ""),
-      "form-started-at": String(formData.get("form-started-at")),
-      "form-submitted-at": String(formData.get("form-submitted-at")),
     });
 
     try {
@@ -365,7 +359,6 @@ export default function LeadForm({
   }
 
   function resetForm() {
-    startedAtRef.current = 0;
     setValues(emptyValues);
     setValidatedFields([]);
     setSubmitted(null);
@@ -434,21 +427,11 @@ export default function LeadForm({
               </Button>
             </div>
           ) : (
-            <form
-              onFocusCapture={({ target }) => {
-                if (!startedAtRef.current && target.matches('input:not([type="hidden"]), [role="spinbutton"], [data-slot="date-picker-trigger"], [data-time-trigger]')) {
-                  startedAtRef.current = Date.now();
-                }
-              }}
-              onSubmit={handleSubmit}
-              noValidate
-            >
+            <form onSubmit={handleSubmit} noValidate>
               <div hidden aria-hidden="true">
                 <label htmlFor="bot-field">Leave this field empty</label>
                 <input id="bot-field" name="bot-field" tabIndex={-1} autoComplete="off" />
               </div>
-              <input type="hidden" name="form-started-at" value="" readOnly />
-              <input type="hidden" name="form-submitted-at" value="" readOnly />
               <div>
                 <h3 className="text-lg font-semibold tracking-tight">
                   {copy.formHeading}

@@ -1,7 +1,5 @@
-import Image from "next/image";
 import { HardHat, MapPin, MessageCircle } from "lucide-react";
 import RoadTexture from "@/components/RoadTexture";
-import { images } from "@/config/images";
 import { site as defaultSite, type Site } from "@/config/site";
 import defaultCopy from "../../../content/site/hero.json";
 import styles from "./Hero.module.css";
@@ -10,7 +8,6 @@ export default function Hero({
   copy = defaultCopy,
   site = defaultSite,
 }: { copy?: typeof defaultCopy; site?: Site } = {}) {
-  const photo = images.hero;
   const stats = [
     [site.serviceAreas.length, copy.areasCoveredLabel],
     [`${site.fares.currency}${site.fares.minimum}`, copy.minimumFareLabel],
@@ -20,7 +17,6 @@ export default function Hero({
 
   return (
     <section id="hero" className="luxe-dark relative isolate overflow-hidden bg-ink text-white">
-      {photo && <><Image src={photo.src} alt={photo.alt} fill sizes="100vw" preload className="object-cover" /><div aria-hidden="true" className="absolute inset-0 bg-ink/75" /></>}
       <RoadTexture crop="hero" />
       <div className="relative z-10 mx-auto flex min-h-[clamp(520px,72vh,720px)] max-w-[1200px] flex-col px-5 pt-[clamp(40px,5vw,72px)] md:px-8">
         <div className="grid flex-1 items-center gap-12 pb-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
